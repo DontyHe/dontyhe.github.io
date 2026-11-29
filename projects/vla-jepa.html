@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLA-JEPA — Imagination-Augmented VLA — Bin He</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="page-head">
+  <span class="badge arch">Architecture & infrastructure (first generation)</span>
+  <h1>VLA-JEPA: Imagination-Augmented<br>Denoising Vision-Language-Action Model</h1>
+  <div class="tagline">A V-JEPA 2.1 vision encoder fused with a flow-matching DiT action policy — with the future-feature imagination loop living inside the denoiser.</div>
+  <div class="btn-row">
+    <a class="btn ghost" href="https://github.com/DontyHe/vla-jepa" target="_blank">Code (repo currently private)</a>
+  </div>
+</div>
+
+<section>
+  <h2 class="sec">Idea</h2>
+  <p>
+  If a policy can <i>imagine</i> the consequences of its actions before committing to them, action generation becomes
+  selection among imagined futures. VLA-JEPA couples the action expert and a future-feature predictor inside one
+  denoising process, so that imagining and acting are trained jointly rather than bolted together post hoc.
+  </p>
+
+  <h2 class="sec">Architecture</h2>
+  <p>
+  <b>Vision:</b> V-JEPA 2.1 ViT encoder producing latent patch features.
+  <b>Language:</b> frozen T5 sentence embeddings.
+  <b>Action expert:</b> DiT backbone with conditional flow matching, generating 16×14 action chunks.
+  Three coupling mechanisms: <b>(i)</b> an in-DiT imagination loop — the same transformer iteratively refines action
+  noise and predicted future features; <b>(ii)</b> deep hierarchical injection — features from multiple encoder depths
+  enter different DiT blocks rather than a single fused prefix; <b>(iii)</b> a world-model consistency loss tying
+  imagined futures to encoder targets. Family of Small / Base / Large models (~60M / 150M / 350M parameters),
+  Euler ODE sampler, 6-DOF action head with per-dimension normalization.
+  </p>
+
+  <figure class="arch">
+    <img src="../assets/img/vla_jepa_arch.png" alt="VLA-JEPA architecture flowchart">
+    <figcaption>Architecture flowchart — vision / language encoders, DiT denoiser with imagination loop, action decoding.</figcaption>
+  </figure>
+
+  <h2 class="sec">Infrastructure</h2>
+  <p>
+  Complete training and evaluation stack built from scratch: flow-matching training loop with DeepSpeed, LIBERO and
+  robosuite closed-loop evaluation with per-episode video logging, and deterministic checkpoint/replay tooling.
+  This stack carried the entire JEPA-VLA line — its successor generation (<a href="lejepa.html">LeWM × JEPA-DiT</a>)
+  was trained and evaluated on it.
+  </p>
+
+  <h2 class="sec">Status</h2>
+  <p>
+  Architecture and infrastructure complete and validated; the scientific program (does imagination help action
+  generation, and when?) was carried out in the second generation, which reports the full experimental results —
+  see <a href="lejepa.html">LeWM × JEPA-DiT VLA</a>.
+  </p>
+</section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Bin He</div>
+    <div><a href="../index.html">← All projects</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

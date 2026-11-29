@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every Failure Is a Timeout — Bin He</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="page-head">
+  <span class="badge review">First-author paper · under review (ICLR 2027)</span>
+  <h1>Every Failure Is a Timeout:<br>Failure-Mode Homogeneity Makes Robot Policy Evaluators Unverifiable</h1>
+  <!-- NOTE: update the venue line above after the review decision (Dec 16, 2026), and replace the Paper button with arXiv/OpenReview link. -->
+  <div class="tagline">When every failure looks the same to the clock, agreement statistics cannot tell a judge that reads frames from one that doesn't.</div>
+  <div class="btn-row">
+    <a class="btn" href="#" >Paper (link after review concludes)</a>
+    <a class="btn ghost" href="https://github.com/DontyHe" target="_blank">Code (release with paper)</a>
+  </div>
+</div>
+
+<section>
+  <h2 class="sec">Idea</h2>
+  <p>
+  Robot policies are commonly evaluated under a <b>success-stop protocol</b>: an episode ends when the policy
+  succeeds, hits the time horizon, or terminates on its own. Modern policies (OpenVLA, Octo, π) have
+  <b>no termination action channel</b> — so when they fail, they fail <i>exactly at the horizon</i>.
+  All failures then share one duration, and duration alone predicts the success label perfectly.
+  </p>
+  <p style="margin-top:10px">
+  This breaks evaluator validation: a <b>frame-blind witness scorer</b> that only reads the judge's own scores and the
+  duration column can reproduce the judge's AUROC, calibration curve, Brier score and all 138 ROC operating points
+  <b>bit-for-bit</b>. High agreement with ground truth no longer demonstrates that a VLM judge looked at the frames —
+  on this data, that question is unidentifiable.
+  </p>
+
+  <h2 class="sec">Method</h2>
+  <p>
+  I formalize evaluator validation as an identifiability problem and derive three instruments:
+  a <b>conditional frame-blind witness</b> (constructs the clock-only scorer above), an <b>evidence budget</b>
+  (the number of success–failure pairs a clock would misclassify — the only pairs that can distinguish judge from clock),
+  and a <b>randomization floor</b> (a closed-form minimum number of such pairs before any test can certify a judge at level δ).
+  I then run a census over 47 policy×task grids in SimplerEnv and LIBERO, a causal intervention that masks the
+  terminate-channel of RT-1-X before the evaluation framework reads it, and a repair: <b>fixed-horizon recording</b>,
+  where every episode runs the same length so duration carries no label information.
+  </p>
+
+  <figure class="arch">
+    <img src="../assets/img/everytimeout_figR1.png" alt="Witness scorer and evidence budget">
+    <figcaption>Figure R1 — the frame-blind witness reproduces a judge's reported statistics from durations alone; the evidence budget counts the pairs where a clock could be wrong at all.</figcaption>
+  </figure>
+
+  <h2 class="sec">Results</h2>
+  <table class="results">
+    <tr><th>Experiment</th><th>Outcome</th></tr>
+    <tr><td>Evidence census</td><td>47 grids (SimplerEnv + LIBERO): only <b>2/47</b> carry the minimum evidence needed to certify any judge; under a stricter criterion, <b>0/47</b>.</td></tr>
+    <tr><td>Witness reproduction</td><td>Judge AUROC, calibration, Brier and 138 ROC points reproduced <b>bit-for-bit</b> without touching a frame.</td></tr>
+    <tr><td>Causal intervention</td><td>Masking RT-1-X's terminate channel: clock AUROC 0.818 / 0.885 → <b>1.000</b>; evidence 72 / 41 pairs → <b>0</b>. The leak is in the protocol, not the judge.</td></tr>
+    <tr><td>Fixed-horizon repair</td><td>Restores evidence supply (equal-budget detection probability 0.000 → <b>0.88–1.00</b>) at <b>+39.6%</b> simulation steps, with no extra rollouts.</td></tr>
+    <tr><td>Label inflation</td><td>Achievement-rate metrics report up to <b>1.71×</b> the terminal success rate.</td></tr>
+    <tr><td>Out-of-sample</td><td><b>20/20</b> quantitative predictions confirmed on two fresh benchmarks (LIBERO-Plus, RoboCasa) — including cases where the repaired protocol restores evidence and cases where a stronger derived clock still wins.</td></tr>
+  </table>
+
+  <h2 class="sec">Takeaway</h2>
+  <p>
+  "Cannot validate" is not "no capability": it is a property of the data-collection protocol, knowable
+  <i>before</i> collecting. Fixed-horizon recording is necessary and cheap, but not sufficient — derived clocks and
+  history-counting labels still bound what any agreement statistic can prove. The paper gives the boundary.
+  </p>
+</section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Bin He</div>
+    <div><a href="../index.html">← All projects</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

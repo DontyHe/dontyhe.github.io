@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCCBWM — Contractive Belief World Models — Bin He</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="page-head">
+  <span class="badge neg">Analysis paper in preparation</span>
+  <h1>LCCBWM: Contraction Buys Fidelity,<br>Not Decision Utility</h1>
+  <div class="tagline">A contractive latent world model with provably slower compounding error — and an honest account of everything that provable property did not buy.</div>
+  <div class="btn-row">
+    <a class="btn ghost" href="https://github.com/DontyHe/LCCBWM" target="_blank">Code (repo currently private)</a>
+  </div>
+</div>
+
+<section>
+  <h2 class="sec">Idea</h2>
+  <p>
+  Long-horizon world-model rollouts degrade because per-step transition errors compound. If the learned transition
+  operator is made <b>contractive</b> (Lipschitz-bounded with constant &lt; 1 in the latent space), the growth rate of
+  rollout error is provably suppressed. The question I set out to answer: does that guarantee translate into anything
+  a <i>policy</i> or a <i>monitor</i> can use?
+  </p>
+
+  <h2 class="sec">Architecture</h2>
+  <p>
+  A belief-state world model on <b>V-JEPA 2</b> latents: the visual encoder produces a latent belief; a
+  contraction-regularized transition operator rolls the belief forward under actions; policy and monitoring heads read
+  the rolled-out belief. Language conditioning enters through the policy branch. Trained and evaluated on
+  CALVIN (D→D) and LIBERO across contraction levels L0–L3, with a dose–response series over the contraction coefficient.
+  </p>
+
+  <h2 class="sec">Method</h2>
+  <p>
+  Two readout families. <b>Fidelity readouts</b>: multi-step rollout error growth against ground-truth future latents,
+  measured per contraction level with 9 training seeds. <b>Utility readouts</b>: can the rolled-out belief support
+  action selection (candidate re-ranking under matched noise), value ordering in the decision-relevant subspace,
+  and graceful degradation under out-of-distribution shifts.
+  </p>
+
+  <h2 class="sec">Results</h2>
+  <table class="results">
+    <tr><th>Readout</th><th>Outcome</th></tr>
+    <tr><td>Error growth (fidelity)</td><td>Rollout-error log-slope <b>−36.8%</b> under contraction (n=9 seeds, power ≥0.98); dose–response monotone.</td></tr>
+    <tr><td>Long horizon</td><td>h=17–32 rollout error: <b>0.801</b> (no contraction) → <b>0.275</b> (strongest contraction).</td></tr>
+    <tr><td>Action selection</td><td>World-model re-ranking of VLA candidates: <b>no gain</b> over matched controls (73.9% vs 77.6% random re-ranker — the gap is candidate noise, not foresight).</td></tr>
+    <tr><td>Value ordering</td><td>Contraction <b>reverses</b> value ordering in the decision-relevant latent subspace — the very property that stabilizes fidelity distorts control-relevant structure.</td></tr>
+    <tr><td>Out-of-distribution</td><td>No graceful degradation: OOD readouts statistically null across regimes.</td></tr>
+  </table>
+
+  <h2 class="sec">Takeaway</h2>
+  <p>
+  The guarantee works exactly as proven — and stops there. Contraction improves long-horizon fidelity but does not
+  transfer to action selection, value estimation, or OOD robustness. I read this as an <b>objective-mismatch</b> result:
+  what a representation guarantees and what a policy needs are different currencies, and the paper maps where the
+  exchange fails.
+  </p>
+
+  <h2 class="sec">Rollouts</h2>
+  <div class="video-grid three">
+    <div class="vid">
+      <video src="../assets/videos/lccbwm_rollout_1.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">LIBERO-Spatial · policy rollout under visual distractors</div>
+    </div>
+    <div class="vid">
+      <video src="../assets/videos/lccbwm_rollout_2.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">LIBERO-Spatial · table-top pick-and-place</div>
+    </div>
+    <div class="vid">
+      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">latent rollout visualization (to add)</div>
+      <div class="cap">Latent belief rollout vs ground truth (to add)</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Bin He</div>
+    <div><a href="../index.html">← All projects</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

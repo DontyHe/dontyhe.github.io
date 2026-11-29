@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeWM × JEPA-DiT VLA — Bin He</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="page-head">
+  <span class="badge neg">Negative result + mechanistic diagnosis</span>
+  <h1>LeWM × JEPA-DiT VLA:<br>What an Action-Blind Imagination Module Really Learns</h1>
+  <div class="tagline">An end-to-end VLA on a frozen V-JEPA 2 backbone, trained to convergence — and a controlled autopsy of why the imagination pathway didn't help.</div>
+  <div class="btn-row">
+    <a class="btn ghost" href="https://github.com/DontyHe/le-jepa" target="_blank">Code (repo currently private)</a>
+  </div>
+</div>
+
+<section>
+  <h2 class="sec">Idea</h2>
+  <p>
+  Build the imagination-augmented VLA properly — frozen V-JEPA 2 vision, T5 language, a rectified-flow MMDiT action
+  expert with an action-conditioned future-feature imagination module — then ask the question most positive papers
+  skip: <b>if it fails, which part failed, and can I prove it?</b>
+  </p>
+
+  <h2 class="sec">Architecture</h2>
+  <p>
+  <b>Vision:</b> frozen V-JEPA 2 ViT-L, features from layers 5/11/17/23. <b>Language:</b> T5 encoder.
+  <b>Action expert:</b> four-stream MMDiT with rectified flow over 16×14 action chunks, AdaLN conditioning.
+  <b>Imagination:</b> a module inside the DiT predicting future V-JEPA features conditioned on candidate actions,
+  stabilized with SIGReg-style variance regularization; surprise-gated ODE sampling at inference.
+  Pretrained on DROID, finetuned on LIBERO / CALVIN, evaluated closed-loop.
+  </p>
+
+  <h2 class="sec">Method</h2>
+  <p>
+  Everything is measured against same-stack references: OpenVLA-OFT and π0.5 evaluated in the identical environment
+  harness. The central comparison — four-stream MMDiT vs a plain concatenation baseline — runs 600 paired episodes on
+  shared environment seeds with exact McNemar and paired-bootstrap inference. Sensitivity of the world model is probed
+  directly by flipping the action input and measuring the change in predicted future features.
+  </p>
+
+  <figure class="arch">
+    <img src="../assets/img/lejepa_loss.png" alt="DROID pretraining curves">
+    <figcaption>DROID pretraining — flow-matching loss 0.119 → 0.084 over 80k steps; predicted-future cosine 0.997 on held-out segments. Pretraining is healthy.</figcaption>
+  </figure>
+
+  <h2 class="sec">Results</h2>
+  <table class="results">
+    <tr><th>Question</th><th>Outcome</th></tr>
+    <tr><td>Closed-loop competence</td><td>LIBERO-Spatial ≈ <b>24%</b> vs OpenVLA-OFT <b>92.8%</b> (500 episodes, same stack) — a real gap, not a measurement artifact.</td></tr>
+    <tr><td>Is it the architecture?</td><td>No: four-stream MMDiT vs concat baseline <b>24.3% vs 24.5%</b> (600 paired episodes, no detectable difference) — the fancy coupling adds nothing.</td></tr>
+    <tr><td>What actually broke</td><td>The imagination pathway is <b>action-insensitive</b>: flipping the action changes predicted future features by <b>&lt;0.4%</b>. The world model predicts an "average future", not the consequence of this action.</td></tr>
+    <tr><td>Long-horizon check</td><td>L-CALVIN average chain length <b>0.019</b> (1000-chain evaluation) — consistent with the same diagnosis.</td></tr>
+  </table>
+
+  <h2 class="sec">Takeaway</h2>
+  <p>
+  A clean negative with a mechanism attached: the module didn't fail because it was undertrained or architecturally
+  starved — it failed because nothing in the objective forced the predicted future to depend on the action. This
+  diagnosis set the agenda for the two projects that followed: <a href="every-timeout.html">can I trust the evaluation
+  numbers</a>, and <a href="../index.html#projects">can instruction-grounded data force the dependency</a>.
+  </p>
+
+  <h2 class="sec">Rollouts</h2>
+  <div class="video-grid three">
+    <div class="vid">
+      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">policy rollout, LIBERO (to add)</div>
+      <div class="cap">Closed-loop rollout on LIBERO-Spatial (to add)</div>
+    </div>
+    <div class="vid">
+      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">action-flip probe visual (to add)</div>
+      <div class="cap">Same state, flipped action: predicted futures nearly identical (to add)</div>
+    </div>
+    <div class="vid">
+      <video src="../assets/videos/lejepa_pickplace_demo.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">robosuite PickPlace demonstration (training data)</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Bin He</div>
+    <div><a href="../index.html">← All projects</a></div>
+  </div>
+</footer>
+
+</body>
+</html>

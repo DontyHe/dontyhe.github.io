@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWP-3D — Point Clouds as Inference — Bin He</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <ul>
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap">
+<div class="page-head">
+  <span class="badge prep">Benchmark & analysis in preparation</span>
+  <h1>PWP-3D: Precision-Weighted Perception<br>for Point-Cloud Manipulation Policies</h1>
+  <div class="tagline">Point clouds are not observations — they are inferences from depth. Where their evidence enters the policy, and what the projection throws away, decide everything.</div>
+  <div class="btn-row">
+    <a class="btn ghost" href="https://github.com/DontyHe/serialact" target="_blank">Code (repo currently private)</a>
+  </div>
+</div>
+
+<section>
+  <h2 class="sec">Idea</h2>
+  <p>
+  Two questions about 3D input for VLAs. <b>(1) Injection site.</b> Serialized point tokens can be attached to the
+  policy as a side encoder ("expert site") or injected into the LLM backbone itself. On RoboTwin 2.0, the site alone is
+  worth more than the entire tokenization design. <b>(2) Depth reliability.</b> Depth sensors fail non-Lambertian
+  surfaces (glass, metal, black plastic) in ways that are <i>visible in the dense depth map</i> — but the
+  depth→point-cloud construction silently discards that self-diagnostic signal before the policy ever sees it.
+  </p>
+
+  <figure class="arch">
+    <img src="../assets/img/pwp3d_arch.png" alt="PWP-3D architecture">
+    <figcaption>Architecture — point tokens and reliability evidence paths into the action policy.</figcaption>
+  </figure>
+
+  <h2 class="sec">Method</h2>
+  <p>
+  <b>Controlled four-arm matrix</b> on RoboTwin 2.0 (serial / grouped / PTv3-grouped / shuffled tokens × 3 seeds × 3 tasks):
+  one variable at a time, identical budgets, paired rollouts on shared environment seeds with McNemar and paired-bootstrap tests.
+  <b>Dose-graded depth degradation benchmark</b>: corruption applied at calibrated severities (aligned to a RealSense
+  operating envelope), giving a dose–response curve per policy. <b>Causal injection tests</b>: explicit reliability
+  evidence (derived from the dense depth map) injected into a DP3 policy under matched training, decomposed against
+  control arms.
+  </p>
+
+  <figure class="arch">
+    <img src="../assets/img/pwp3d_bench.png" alt="Benchmark design">
+    <figcaption>Benchmark design — dose-graded corruption axes and evaluation protocol.</figcaption>
+  </figure>
+
+  <h2 class="sec">Results</h2>
+  <table class="results">
+    <tr><th>Question</th><th>Outcome</th></tr>
+    <tr><td>Injection site</td><td>Backbone-site vs expert-site serialized tokens: <b>+13.7 pt</b> (95% CI [+8.0, +19.3], p=4.2e-6, 3 seeds, direction consistent per-seed) — the largest single effect in the whole program.</td></tr>
+    <tr><td>Tokenization structure</td><td>Serialization mainly buys <b>stability</b>: seed-to-seed range 5 pt (backbone-serial) vs 28 pt (grouping) at equal means.</td></tr>
+    <tr><td>Geometry-corrupted shifts</td><td>Under hard geometric shifts (table-height, clutter), RGB policies reach <b>41.3%</b> vs the best point-cloud arm's <b>25.3%</b> — appearance encoders are more robust to geometric corruption; naive point-cloud injection loses to RGB.</td></tr>
+    <tr><td>Reliability signal</td><td>Failure signatures remain highly readable in <b>dense depth maps</b> — but the signal is destroyed by the depth→point-cloud projection (KT1/KT1b probes).</td></tr>
+    <tr><td>Explicit injection</td><td>Injecting the reliability evidence into a DP3 policy: <b>consistent negative effect</b> (−10.5 pt STOP; all injection arms ≤ 0) — the signal exists, but this way of handing it to the policy hurts.</td></tr>
+  </table>
+
+  <h2 class="sec">Takeaway</h2>
+  <p>
+  A measurement-first contribution: injection site is the watershed for point-cloud value; depth-reliability evidence
+  exists upstream of the point cloud and is free — but explicitly feeding it to a standard policy backfires. The honest
+  negative bounds what "give the policy more sensor awareness" can mean without architectural change.
+  </p>
+
+  <h2 class="sec">Rollouts</h2>
+  <div class="video-grid three">
+    <div class="vid">
+      <video src="../assets/videos/pwp3d_clickbell.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">RoboTwin 2.0 · click_bell under lighting shift</div>
+    </div>
+    <div class="vid">
+      <video src="../assets/videos/pwp3d_handover.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">RoboTwin 2.0 · handover_mic under table-top shift</div>
+    </div>
+    <div class="vid">
+      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">hard-shift rollout pair (to add)</div>
+      <div class="cap">Same seed, clean vs hard geometry shift (to add)</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 2026 Bin He</div>
+    <div><a href="../index.html">← All projects</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
