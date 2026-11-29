@@ -10,7 +10,7 @@
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
+    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
     <ul>
       <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
@@ -18,83 +18,99 @@
   </div>
 </nav>
 
-<div class="wrap">
-<div class="page-head">
-  <span class="badge neg">负结果 + 机制诊断</span>
-  <h1>LeWM × JEPA-DiT VLA：<br>一个 action-blind imagination 模块到底学到了什么</h1>
-  <div class="tagline">冻结 V-JEPA 2 backbone 上的端到端 VLA，训练到收敛——再对"imagination 通路为什么没用"做一次受控解剖。</div>
-  <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/le-jepa" target="_blank">代码（仓库暂私有）</a>
+<div class="hero-band">
+  <div class="content">
+    <div class="page-head">
+      <span class="badge neg">负结果 + 机制诊断</span>
+      <h1>LeWM × JEPA-DiT VLA</h1>
+      <div class="tagline">冻结 V-JEPA 2 backbone 上的端到端 VLA，训练到收敛——再对"imagination 通路为什么没用"做一次受控解剖。</div>
+      <div class="btn-row">
+        <a class="btn ghost" href="https://github.com/DontyHe/le-jepa" target="_blank">代码（仓库暂私有）</a>
+      </div>
+    </div>
   </div>
 </div>
 
-<section>
-  <h2 class="sec">研究问题</h2>
-  <p>
-  认真地把 imagination-augmented VLA 造出来——冻结 V-JEPA 2 视觉、T5 语言、带 action-conditioned
-  未来特征想象模块的 rectified-flow MMDiT 动作专家——然后回答大多数正面论文跳过的问题：
-  <b>如果它失败了，失败的是哪一部分，我能证明吗？</b>
-  </p>
+<div class="content">
 
-  <figure class="arch">
-    <img src="../assets/img/arch_lejepa.png" alt="LeWM × JEPA-DiT VLA 架构图">
-    <figcaption>架构与三项判读 —— 预训练健康（loss 0.119→0.084、未来特征 cosine 0.997）；action-flip 探针揭示想象通路对动作不敏感（&lt;0.4%）；600 回合配对对照排除架构因素。</figcaption>
-  </figure>
+<div class="stat-row">
+  <div class="stat"><div class="num red">&lt;0.4%</div><div class="lab">翻转动作引起的预测未来特征变化<br>→ 想象通路 action-blind</div></div>
+  <div class="stat"><div class="num">24.3% vs 24.5%</div><div class="lab">四流 MMDiT vs concat 基线<br>（600 配对回合，架构因素排除）</div></div>
+  <div class="stat"><div class="num green">0.997</div><div class="lab">预训练预测未来与真实未来的<br>余弦相似度（训练本身健康）</div></div>
+  <div class="stat"><div class="num">92.8%</div><div class="lab">同栈 OpenVLA-OFT 参照<br>（LIBERO-Spatial，500 回合）</div></div>
+</div>
 
-  <h2 class="sec">架构</h2>
-  <p>
-  <b>视觉：</b>冻结 V-JEPA 2 ViT-L，取第 5/11/17/23 层特征。<b>语言：</b>T5 encoder。<b>动作专家：</b>
-  四流 MMDiT、rectified flow、AdaLN 条件化，生成 16×14 动作块。<b>想象模块：</b>DiT 内预测候选动作条件下的
-  未来 V-JEPA 特征，以 SIGReg 式方差正则稳定训练；推理时 surprise-gated ODE 采样。
-  DROID 预训练 8 万步，LIBERO / CALVIN 微调，闭环评测。
-  </p>
+<h2 class="psec">研究问题</h2>
+<p>
+认真地把 imagination-augmented VLA 造出来——冻结 V-JEPA 2 视觉、T5 语言、带 action-conditioned
+未来特征想象模块的 rectified-flow MMDiT 动作专家——然后回答大多数正面论文跳过的问题：
+<b>如果它失败了，失败的是哪一部分，我能证明吗？</b>
+</p>
 
-  <h2 class="sec">实验方法</h2>
-  <p>
-  所有读数都有同栈参照：OpenVLA-OFT 与 π0.5 在完全相同的环境 harness 里评测。核心对照——四流 MMDiT
-  vs 朴素 concat baseline——在共享环境 seed 上跑 600 个配对回合，用 exact McNemar 与 paired-bootstrap
-  推断。world model 的敏感性用动作翻转探针直接测：翻转动作输入，量预测未来特征的变化。
-  </p>
+<figure class="arch">
+  <img src="../assets/img/arch_lejepa.png" alt="LeWM × JEPA-DiT VLA 架构图">
+  <figcaption>架构与三项判读 —— 预训练健康（loss 0.119→0.084、未来特征 cosine 0.997）；action-flip 探针揭示想象通路对动作不敏感（&lt;0.4%）；600 回合配对对照排除架构因素。</figcaption>
+</figure>
 
-  <figure class="arch">
-    <img src="../assets/img/lejepa_loss.png" alt="DROID 预训练曲线">
-    <figcaption>DROID 预训练 —— flow-matching loss 0.119 → 0.084（8 万步），留出片段上预测未来与真实未来 cosine 0.997。预训练是健康的。</figcaption>
-  </figure>
+<h2 class="psec">架构</h2>
+<p>
+<b>视觉：</b>冻结 V-JEPA 2 ViT-L，取第 5/11/17/23 层特征。<b>语言：</b>T5 encoder。<b>动作专家：</b>
+四流 MMDiT、rectified flow、AdaLN 条件化，生成 16×14 动作块。<b>想象模块：</b>DiT 内预测候选动作条件下的
+未来 V-JEPA 特征，以 SIGReg 式方差正则稳定训练；推理时 surprise-gated ODE 采样。
+DROID 预训练 8 万步，LIBERO / CALVIN 微调，闭环评测。
+</p>
 
-  <h2 class="sec">实验结论</h2>
-  <table class="results">
-    <tr><th>问题</th><th>结论</th></tr>
-    <tr><td>闭环水平</td><td>LIBERO-Spatial ≈ <b>24%</b> vs 同栈 OpenVLA-OFT <b>92.8%</b>（500 回合）——真实差距，非测量伪影。</td></tr>
-    <tr><td>是架构问题吗？</td><td>不是：四流 MMDiT vs concat baseline <b>24.3% vs 24.5%</b>（600 配对回合，无可分辨差异）——复杂耦合没有带来任何东西。</td></tr>
-    <tr><td>真正坏在哪</td><td>想象通路 <b>action-insensitive</b>：翻转动作只让预测未来特征变化 <b>&lt;0.4%</b>。world model 学的是"平均的未来"，不是"这个动作导致的未来"。</td></tr>
-    <tr><td>长程复核</td><td>L-CALVIN 平均链长 <b>0.019</b>（1000-chain 评测）——与同一诊断一致。</td></tr>
-  </table>
+<h2 class="psec">实验方法</h2>
+<p>
+所有读数都有同栈参照：OpenVLA-OFT 与 π0.5 在完全相同的环境 harness 里评测。核心对照——四流 MMDiT
+vs 朴素 concat baseline——在共享环境 seed 上跑 600 个配对回合，用 exact McNemar 与 paired-bootstrap
+推断。world model 的敏感性用动作翻转探针直接测：翻转动作输入，量预测未来特征的变化。
+</p>
 
-  <h2 class="sec">一句话结论</h2>
-  <p>
-  一个带机制的干净负结果：模块失败不是因为欠训练或架构受限——而是因为目标函数里没有任何东西强迫"预测的未来"
-  依赖于"这个动作"。这个诊断直接设定了后续两个项目的议程：<a href="every-timeout.html">评测数字能不能信</a>，
-  以及指令接地的数据能不能强制建立这种依赖。
-  </p>
+<figure class="arch">
+  <img src="../assets/img/lejepa_loss.png" alt="DROID 预训练曲线">
+  <figcaption>DROID 预训练 —— flow-matching loss 0.119 → 0.084（8 万步），留出片段上预测未来与真实未来 cosine 0.997。预训练是健康的。</figcaption>
+</figure>
 
-  <h2 class="sec">训练数据与环境</h2>
-  <div class="video-grid">
-    <div class="vid">
-      <video src="../assets/videos/lejepa_pickplace_demo.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">robosuite PickPlace · 训练演示数据</div>
-    </div>
-    <div class="vid">
-      <video src="../assets/videos/lejepa_lift_demo.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">robosuite Lift · 训练演示数据</div>
-    </div>
+<h2 class="psec">实验结论</h2>
+<table class="results">
+  <tr><th>问题</th><th>结论</th></tr>
+  <tr><td>闭环水平</td><td>LIBERO-Spatial ≈ <b>24%</b> vs 同栈 OpenVLA-OFT <b>92.8%</b>（500 回合）——真实差距，非测量伪影。</td></tr>
+  <tr><td>是架构问题吗？</td><td>不是：四流 MMDiT vs concat baseline <b>24.3% vs 24.5%</b>（600 配对回合，无可分辨差异）——复杂耦合没有带来任何东西。</td></tr>
+  <tr><td>真正坏在哪</td><td>想象通路 <b>action-insensitive</b>：翻转动作只让预测未来特征变化 <b>&lt;0.4%</b>。world model 学的是"平均的未来"，不是"这个动作导致的未来"。</td></tr>
+  <tr><td>长程复核</td><td>L-CALVIN 平均链长 <b>0.019</b>（1000-chain 评测）——与同一诊断一致。</td></tr>
+</table>
+
+<h2 class="psec">一句话结论</h2>
+<p>
+一个带机制的干净负结果：模块失败不是因为欠训练或架构受限——而是因为目标函数里没有任何东西强迫"预测的未来"
+依赖于"这个动作"。这个诊断直接设定了后续两个项目的议程：<a href="every-timeout.html">评测数字能不能信</a>，
+以及指令接地的数据能不能强制建立这种依赖。
+</p>
+
+<h2 class="psec">训练数据与环境</h2>
+<div class="video-grid">
+  <div class="vid">
+    <video src="../assets/videos/lejepa_pickplace_demo.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">robosuite PickPlace · 训练演示数据</div>
   </div>
-</section>
+  <div class="vid">
+    <video src="../assets/videos/lejepa_lift_demo.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">robosuite Lift · 训练演示数据</div>
+  </div>
+</div>
+
+<div class="pager">
+  <a href="every-timeout.html"><div class="dir">← 上一项</div><div class="t">Every Failure Is a Timeout</div></a>
+  <a class="next" href="lccbwm.html"><div class="dir">下一项 →</div><div class="t">LCCBWM — Contractive Belief World Model</div></a>
+</div>
+
 </div>
 
 <footer>
-  <div class="wrap">
+  <div class="content">
     <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html">← 返回项目列表</a></div>
+    <div><a href="../index.html#projects">返回项目列表</a></div>
   </div>
 </footer>
 

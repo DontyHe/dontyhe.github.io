@@ -10,7 +10,7 @@
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
+    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
     <ul>
       <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
@@ -18,86 +18,102 @@
   </div>
 </nav>
 
-<div class="wrap">
-<div class="page-head">
-  <span class="badge prep">Benchmark 与分析 撰写中</span>
-  <h1>PWP-3D：点云是推断，<br>不是观测</h1>
-  <div class="tagline">深度图的证据在哪里进入 policy、投影丢掉了什么——这两件事决定了点云 policy 的全部价值。</div>
-  <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/serialact" target="_blank">代码（仓库暂私有）</a>
+<div class="hero-band">
+  <div class="content">
+    <div class="page-head">
+      <span class="badge prep">Benchmark 与分析 撰写中</span>
+      <h1>PWP-3D：点云是推断，不是观测</h1>
+      <div class="tagline">深度图的证据在哪里进入 policy、投影丢掉了什么——这两件事决定了点云 policy 的全部价值。</div>
+      <div class="btn-row">
+        <a class="btn ghost" href="https://github.com/DontyHe/serialact" target="_blank">代码（仓库暂私有）</a>
+      </div>
+    </div>
   </div>
 </div>
 
-<section>
-  <h2 class="sec">研究问题</h2>
-  <p>
-  关于 VLA 的 3D 输入有两个问题。<b>（1）注入位点。</b>序列化点云 token 可以作为旁路 encoder 挂在 policy 上
-  （expert 位点），也可以直接注入 LLM backbone。在 RoboTwin 2.0 上，位点一项的效应超过整个 tokenization 设计。
-  <b>（2）深度可靠性。</b>深度传感器在非朗伯表面（玻璃、金属、黑色塑料）上的失效方式<i>在稠密 depth map
-  里是可见的</i>——但 depth→point-cloud 构造在 policy 看到之前就把这份自诊断信号静默丢弃了。
-  </p>
+<div class="content">
 
-  <figure class="arch">
-    <img src="../assets/img/arch_pwp3d.png" alt="PWP-3D 架构图">
-    <figcaption>架构 —— 上：主通路（depth sensor → 稠密 depth map → 点云构造 → PTv3 序列化 token → 两种注入位点）；下：可靠性信号在稠密图里可读（KT1b），却被投影丢弃，显式注入 DP3 policy 为负。</figcaption>
-  </figure>
+<div class="stat-row">
+  <div class="stat"><div class="num green">+13.7pt</div><div class="lab">backbone 位点 vs expert 位点<br>p = 4.2e-6，3 seeds 同向</div></div>
+  <div class="stat"><div class="num">41.3% vs 25.3%</div><div class="lab">hard 几何偏移下<br>RGB vs 最佳点云臂</div></div>
+  <div class="stat"><div class="num red">−10.5pt</div><div class="lab">可靠性信号显式注入 DP3<br>所有注入臂 ≤ 0</div></div>
+  <div class="stat"><div class="num">4 × 3 × 3</div><div class="lab">四臂 × 3 seeds × 3 任务<br>受控矩阵（RoboTwin 2.0）</div></div>
+</div>
 
-  <h2 class="sec">实验方法</h2>
-  <p>
-  <b>四臂受控矩阵</b>（serial / grouped / PTv3-grouped / shuffled token × 3 seeds × 3 任务，RoboTwin 2.0）：
-  每格只改一个变量、预算严格对齐、共享环境 seed 的配对 rollout，用 McNemar 与 paired-bootstrap 检验。
-  <b>剂量化深度退化 benchmark</b>：按标定过的严重度施加腐蚀（对齐 RealSense 工作包络），得到每条 policy 的
-  dose–response 曲线。<b>因果注入测试</b>：从稠密 depth map 导出可靠性证据，在匹配训练条件下显式注入 DP3
-  policy，并与对照臂做分解。
-  </p>
+<h2 class="psec">研究问题</h2>
+<p>
+关于 VLA 的 3D 输入有两个问题。<b>（1）注入位点。</b>序列化点云 token 可以作为旁路 encoder 挂在 policy 上
+（expert 位点），也可以直接注入 LLM backbone。在 RoboTwin 2.0 上，位点一项的效应超过整个 tokenization 设计。
+<b>（2）深度可靠性。</b>深度传感器在非朗伯表面（玻璃、金属、黑色塑料）上的失效方式<i>在稠密 depth map
+里是可见的</i>——但 depth→point-cloud 构造在 policy 看到之前就把这份自诊断信号静默丢弃了。
+</p>
 
-  <figure class="arch">
-    <img src="../assets/img/pwp3d_bench.png" alt="Benchmark 设计">
-    <figcaption>Benchmark 设计 —— 剂量化腐蚀轴与评测协议。</figcaption>
-  </figure>
+<figure class="arch">
+  <img src="../assets/img/arch_pwp3d.png" alt="PWP-3D 架构图">
+  <figcaption>架构 —— 上：主通路（depth sensor → 稠密 depth map → 点云构造 → PTv3 序列化 token → 两种注入位点）；下：可靠性信号在稠密图里可读（KT1b），却被投影丢弃，显式注入 DP3 policy 为负。</figcaption>
+</figure>
 
-  <h2 class="sec">实验结论</h2>
-  <table class="results">
-    <tr><th>问题</th><th>结论</th></tr>
-    <tr><td>注入位点</td><td>backbone 位点 vs expert 位点：<b>+13.7pt</b>（95% CI [+8.0, +19.3]，p=4.2e-6，3 seeds 同向）——整个项目最强的单条正结论。</td></tr>
-    <tr><td>Tokenization 结构</td><td>序列化主要买到<b>稳定性</b>：等均值下 seed 间极差 5pt（backbone-serial）vs 28pt（分组）。</td></tr>
-    <tr><td>几何腐蚀偏移</td><td>hard 几何偏移（桌高、clutter）下 RGB policy 达 <b>41.3%</b>、最佳点云臂 <b>25.3%</b>——外观表征对几何腐蚀更鲁棒，朴素点云注入反而输给 RGB。</td></tr>
-    <tr><td>可靠性信号</td><td>失效特征在<b>稠密 depth map</b> 里高度可读，但被 depth→point-cloud 投影破坏（KT1/KT1b 探针）。</td></tr>
-    <tr><td>显式注入</td><td>把可靠性证据显式注入 DP3 policy：<b>一致负效应</b>（−10.5pt STOP，所有注入臂 ≤0）——信号存在，但这种交给 policy 的方式有害。</td></tr>
-  </table>
+<h2 class="psec">实验方法</h2>
+<p>
+<b>四臂受控矩阵</b>（serial / grouped / PTv3-grouped / shuffled token × 3 seeds × 3 任务，RoboTwin 2.0）：
+每格只改一个变量、预算严格对齐、共享环境 seed 的配对 rollout，用 McNemar 与 paired-bootstrap 检验。
+<b>剂量化深度退化 benchmark</b>：按标定过的严重度施加腐蚀（对齐 RealSense 工作包络），得到每条 policy 的
+dose–response 曲线。<b>因果注入测试</b>：从稠密 depth map 导出可靠性证据，在匹配训练条件下显式注入 DP3
+policy，并与对照臂做分解。
+</p>
 
-  <h2 class="sec">一句话结论</h2>
-  <p>
-  一份测量优先的贡献：注入位点 是点云价值的分水岭；深度可靠性证据在点云上游、且免费——但显式塞给标准 policy
-  会适得其反。这条诚实的负结果给"让 policy 感知传感器可靠性"划掉了不改架构的做法。
-  </p>
+<figure class="arch">
+  <img src="../assets/img/pwp3d_bench.png" alt="Benchmark 设计">
+  <figcaption>Benchmark 设计 —— 剂量化腐蚀轴与评测协议。</figcaption>
+</figure>
 
-  <h2 class="sec">Rollout（含同种子 clean / hard 对照）</h2>
-  <div class="video-grid">
-    <div class="vid">
-      <video src="../assets/videos/pwp3d_clean.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">RoboTwin 2.0 · open_microwave · <b>clean</b>（seed 0）</div>
-    </div>
-    <div class="vid">
-      <video src="../assets/videos/pwp3d_hard.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">RoboTwin 2.0 · open_microwave · <b>hard</b>（同任务同 seed，几何腐蚀偏移）</div>
-    </div>
-    <div class="vid">
-      <video src="../assets/videos/pwp3d_clickbell.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">RoboTwin 2.0 · click_bell · 光照偏移</div>
-    </div>
-    <div class="vid">
-      <video src="../assets/videos/pwp3d_handover.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">RoboTwin 2.0 · handover_mic · 桌面高度偏移</div>
-    </div>
+<h2 class="psec">实验结论</h2>
+<table class="results">
+  <tr><th>问题</th><th>结论</th></tr>
+  <tr><td>注入位点</td><td>backbone 位点 vs expert 位点：<b>+13.7pt</b>（95% CI [+8.0, +19.3]，p=4.2e-6，3 seeds 同向）——整个项目最强的单条正结论。</td></tr>
+  <tr><td>Tokenization 结构</td><td>序列化主要买到<b>稳定性</b>：等均值下 seed 间极差 5pt（backbone-serial）vs 28pt（分组）。</td></tr>
+  <tr><td>几何腐蚀偏移</td><td>hard 几何偏移（桌高、clutter）下 RGB policy 达 <b>41.3%</b>、最佳点云臂 <b>25.3%</b>——外观表征对几何腐蚀更鲁棒，朴素点云注入反而输给 RGB。</td></tr>
+  <tr><td>可靠性信号</td><td>失效特征在<b>稠密 depth map</b> 里高度可读，但被 depth→point-cloud 投影破坏（KT1/KT1b 探针）。</td></tr>
+  <tr><td>显式注入</td><td>把可靠性证据显式注入 DP3 policy：<b>一致负效应</b>（−10.5pt STOP，所有注入臂 ≤0）——信号存在，但这种交给 policy 的方式有害。</td></tr>
+</table>
+
+<h2 class="psec">一句话结论</h2>
+<p>
+一份测量优先的贡献：注入位点 是点云价值的分水岭；深度可靠性证据在点云上游、且免费——但显式塞给标准 policy
+会适得其反。这条诚实的负结果给"让 policy 感知传感器可靠性"划掉了不改架构的做法。
+</p>
+
+<h2 class="psec">Rollout（含同种子 clean / hard 对照）</h2>
+<div class="video-grid">
+  <div class="vid">
+    <video src="../assets/videos/pwp3d_clean.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">RoboTwin 2.0 · open_microwave · <b>clean</b>（seed 0）</div>
   </div>
-</section>
+  <div class="vid">
+    <video src="../assets/videos/pwp3d_hard.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">RoboTwin 2.0 · open_microwave · <b>hard</b>（同任务同 seed，几何腐蚀偏移）</div>
+  </div>
+  <div class="vid">
+    <video src="../assets/videos/pwp3d_clickbell.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">RoboTwin 2.0 · click_bell · 光照偏移</div>
+  </div>
+  <div class="vid">
+    <video src="../assets/videos/pwp3d_handover.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">RoboTwin 2.0 · handover_mic · 桌面高度偏移</div>
+  </div>
+</div>
+
+<div class="pager">
+  <a href="lccbwm.html"><div class="dir">← 上一项</div><div class="t">LCCBWM — Contractive Belief World Model</div></a>
+  <a class="next" href="vla-jepa.html"><div class="dir">下一项 →</div><div class="t">VLA-JEPA — Imagination-Augmented VLA</div></a>
+</div>
+
 </div>
 
 <footer>
-  <div class="wrap">
+  <div class="content">
     <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html">← 返回项目列表</a></div>
+    <div><a href="../index.html#projects">返回项目列表</a></div>
   </div>
 </footer>
 

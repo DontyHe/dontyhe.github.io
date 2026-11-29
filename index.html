@@ -4,101 +4,136 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>贺斌 Bin He — 具身智能 · VLA 模型 · 机器人评测</title>
-<meta name="description" content="贺斌（Bin He）：国科大人工智能学院硕士生，研究方向为 vision-language-action 模型、world model 与机器人策略评测。">
+<meta name="description" content="贺斌（Bin He）：中国科学院大学人工智能学院硕士生，研究方向为 vision-language-action 模型、world model 与机器人策略评测。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="index.html">贺斌 <span>Bin He</span></a>
+    <a class="name" href="index.html">贺斌<span>Bin He</span></a>
     <ul>
       <li><a href="#projects">项目</a></li>
       <li><a href="#experience">经历</a></li>
+      <li><a href="#skills">技能</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
     </ul>
   </div>
 </nav>
 
 <header class="hero wrap">
-  <h1>贺斌 <span style="font-weight:400;color:var(--muted);font-size:26px">Bin He</span></h1>
-  <div class="affil">
-    <b>中国科学院大学 人工智能学院</b> 硕士生（2024–2027）<br>
-    中科院自动化所 研究实习 &nbsp;·&nbsp; 华大智造 校企联培 &nbsp;·&nbsp; 深圳
+  <div class="grid">
+    <div>
+      <h1>贺斌<span>Bin He</span></h1>
+      <div class="affil">
+        <b>中国科学院大学 人工智能学院</b> 工学硕士（2024–2027）<br>
+        中科院自动化所 研究实习 · 华大智造 校企联培
+      </div>
+      <p class="lead">
+        研究 robot manipulation 的 <b>vision-language-action（VLA）模型</b>与 <b>world model</b>。
+        核心问题：<b>当 benchmark 分数涨上去时，涨的是我们想要的能力，还是数据或评测协议里的 shortcut？</b>
+      </p>
+      <div class="contact">
+        <a href="https://github.com/DontyHe" target="_blank">GitHub · DontyHe</a>
+        <span>深圳</span>
+        <!-- TODO: 补邮箱 / arXiv / Google Scholar -->
+      </div>
+    </div>
+    <div class="panel-card">
+      <h4>研究方向</h4>
+      <div class="chips">
+        <span class="chip hl">VLA 模型</span>
+        <span class="chip hl">World Models</span>
+        <span class="chip">机器人策略评测</span>
+        <span class="chip">数据侧修复</span>
+        <span class="chip">点云策略</span>
+        <span class="chip">flow matching</span>
+        <span class="chip">LIBERO / RoboTwin / CALVIN</span>
+      </div>
+    </div>
   </div>
-  <p class="lead">
-    我的 research 围绕 robot manipulation 的 <b>vision-language-action（VLA）模型</b>与 <b>world model</b> 展开，
-    核心问题只有一个：<b>当一个 benchmark 分数涨上去时，涨的究竟是我们想要的能力，还是数据或评测协议里的 shortcut？</b>
-    工作覆盖架构设计、大规模受控实验，以及 instruction grounding 的 data-centric 修复。
-  </p>
-  <div class="chips">
-    <span class="chip">VLA 模型</span>
-    <span class="chip">World Models</span>
-    <span class="chip">机器人策略评测</span>
-    <span class="chip">数据侧修复</span>
-    <span class="chip">点云策略</span>
-  </div>
-  <!-- TODO: 补邮箱 / arXiv / Google Scholar 链接 -->
 </header>
 
 <div class="wrap">
 
+<section id="statement">
+  <div class="statement">
+    我的研究走了一条从<b>造模型</b>到<b>审判模型</b>的线：先独立搭建 V-JEPA 2 上的端到端 VLA（结果是负的，但用
+    600 回合配对对照排除架构因素、定位到想象通路对动作不敏感的根因）；由此转向两个更根本的问题——
+    <b>评测数字能不能信</b>（一作 ICLR 在审论文：success-stop 协议下时长单独泄露成败标签，评测器验证不可识别），
+    与<b>数据能不能强制模型用上指令</b>（反事实数据把指令照做率从约 19% 修到 90–95%）。全程以受控配对实验、
+    机制诊断与诚实的负结果为方法论底色。
+  </div>
+</section>
+
 <section id="projects">
-  <h2 class="sec">项目</h2>
-  <div class="cards">
+  <h2 class="sec">项目 <small>Projects</small></h2>
+  <div class="rule"></div>
+  <div class="proj-list">
 
-    <div class="card">
+    <div class="proj-row">
       <div class="fig"><img src="assets/img/arch_timeout.png" alt="Every Failure Is a Timeout 架构图"></div>
-      <h3><a href="projects/every-timeout.html">Every Failure Is a Timeout</a></h3>
-      <p>stop-on-success 评测协议下，回合时长单独就能完美预测成败标签——一个完全不看画面的 frame-blind witness
-      可以把 VLM judge 的 AUROC、calibration、Brier 逐位复现。我形式化了"评测器验证何时可识别"，并给出
-      fixed-horizon 记录协议修复。</p>
-      <div class="meta"><span class="badge review">一作在投 · ICLR 2027</span></div>
+      <div class="body">
+        <h3><a href="projects/every-timeout.html">Every Failure Is a Timeout</a></h3>
+        <div class="meta"><span class="badge review">一作在投 · ICLR 2027</span></div>
+        <p>stop-on-success 评测协议下，回合时长单独就能完美预测成败标签——一个完全不看画面的 frame-blind
+        witness 可以把 VLM judge 的 AUROC、calibration、Brier 逐位复现。形式化"评测器验证何时可识别"，
+        并给出 fixed-horizon 记录协议修复（+39.6% 仿真步开销，20/20 域外预测兑现）。</p>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="proj-row">
       <div class="fig"><img src="assets/img/arch_lejepa.png" alt="LeWM × JEPA-DiT VLA 架构图"></div>
-      <h3><a href="projects/lejepa.html">LeWM × JEPA-DiT VLA</a></h3>
-      <p>冻结 V-JEPA 2 backbone + flow-matching MMDiT 动作专家 + action-conditioned imagination
-      模块的端到端 VLA。600 回合配对对照排除架构因素后定位到根因：翻转动作只让预测未来特征变化
-      &lt;0.4%——模型学的是"平均的未来"。</p>
-      <div class="meta"><span class="badge neg">负结果 + 机制诊断</span></div>
+      <div class="body">
+        <h3><a href="projects/lejepa.html">LeWM × JEPA-DiT VLA</a></h3>
+        <div class="meta"><span class="badge neg">负结果 + 机制诊断</span></div>
+        <p>冻结 V-JEPA 2 backbone + flow-matching MMDiT 动作专家 + action-conditioned imagination
+        模块的端到端 VLA，DROID 预训练 8 万步、LIBERO/CALVIN 闭环评测。600 回合配对对照排除架构因素后定位根因：
+        翻转动作只让预测未来特征变化 &lt;0.4%——模型学的是"平均的未来"。</p>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="proj-row">
       <div class="fig"><img src="assets/img/arch_lccbwm.png" alt="LCCBWM 架构图"></div>
-      <h3><a href="projects/lccbwm.html">LCCBWM — Contractive Belief World Model</a></h3>
-      <p>contractive（Lipschitz &lt; 1）latent transition 可证明压低长程 rollout 误差增速
-      （log-slope −36.8%，9 seeds），但保真度增益不转化为决策效用——value ordering 反转、OOD 零改善，
-      一个 objective-mismatch 结果。</p>
-      <div class="meta"><span class="badge neg">分析论文 撰写中</span></div>
+      <div class="body">
+        <h3><a href="projects/lccbwm.html">LCCBWM — Contractive Belief World Model</a></h3>
+        <div class="meta"><span class="badge neg">分析论文 撰写中</span></div>
+        <p>contractive（Lipschitz &lt; 1）latent transition 可证明压低长程 rollout 误差增速
+        （log-slope −36.8%，9 seeds），但保真度增益不转化为决策效用——value ordering 反转、OOD 零改善，
+        一个 objective-mismatch 结果。</p>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="proj-row">
       <div class="fig"><img src="assets/img/arch_pwp3d.png" alt="PWP-3D 架构图"></div>
-      <h3><a href="projects/pwp3d.html">PWP-3D — 点云作为推断而非观测</a></h3>
-      <p>点云 token 的注入位点比 tokenization 结构本身更重要（backbone 位点 +13.7pt，p=4e-6）；
-      非朗伯深度失效在稠密 depth map 里自我暴露、却被 depth→point-cloud 构造丢弃——把这份可靠性信号显式注入
-      policy 是稳健负结果（−10.5pt）。</p>
-      <div class="meta"><span class="badge prep">Benchmark 与分析 撰写中</span></div>
+      <div class="body">
+        <h3><a href="projects/pwp3d.html">PWP-3D — 点云作为推断而非观测</a></h3>
+        <div class="meta"><span class="badge prep">Benchmark 与分析 撰写中</span></div>
+        <p>点云 token 的注入位点比 tokenization 结构本身更重要（backbone 位点 +13.7pt，p=4e-6）；
+        非朗伯深度失效在稠密 depth map 里自我暴露、却被 depth→point-cloud 构造丢弃——把可靠性信号显式注入
+        policy 是稳健负结果（−10.5pt）。RoboTwin 2.0 四臂 × 3 seeds 受控矩阵。</p>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="proj-row">
       <div class="fig"><img src="assets/img/arch_vlajepa.png" alt="VLA-JEPA 架构图"></div>
-      <h3><a href="projects/vla-jepa.html">VLA-JEPA — Imagination-Augmented VLA</a></h3>
-      <p>第一代架构：V-JEPA 2.1 视觉编码 + DiT flow-matching 动作策略，imagination loop 内嵌于
-      denoiser、多层特征分层注入、world-model consistency loss。Small / Base / Large（60M–350M）
-      与完整训练评测栈，是整条 JEPA-VLA 线的底座。</p>
-      <div class="meta"><span class="badge arch">架构与全栈基建</span></div>
+      <div class="body">
+        <h3><a href="projects/vla-jepa.html">VLA-JEPA — Imagination-Augmented VLA</a></h3>
+        <div class="meta"><span class="badge arch">架构与全栈基建</span></div>
+        <p>第一代架构：V-JEPA 2.1 视觉编码 + DiT flow-matching 动作策略，imagination loop 内嵌于
+        denoiser、多层特征分层注入、world-model consistency loss。Small / Base / Large（60M–350M）
+        与完整训练评测栈，是整条 JEPA-VLA 线的底座。</p>
+      </div>
     </div>
 
   </div>
 </section>
 
 <section id="experience">
-  <h2 class="sec">经历与教育</h2>
+  <h2 class="sec">经历与教育 <small>Experience &amp; Education</small></h2>
+  <div class="rule"></div>
   <div class="grid2">
-    <div>
+    <div class="tl">
       <div class="item">
         <div class="when">2024.11 – 至今</div>
         <div class="what">中科院自动化所 · 研究实习</div>
@@ -107,7 +142,7 @@
       <div class="item">
         <div class="when">2025.02 – 至今</div>
         <div class="what">华大智造 · 校企联培</div>
-        <div class="desc">移动操作平台（AUBO-i5H 机械臂 + AGV）：手眼标定、6D 位姿坐标链、ROS 2 驱动栈、料架↔AGV 抓放闭环。</div>
+        <div class="desc">移动操作平台（AUBO-i5H 机械臂 + AGV）：手眼标定（重投影均值 0.151px）、6D 位姿坐标链、ROS 2 驱动栈、料架↔AGV 抓放闭环。</div>
       </div>
       <div class="item">
         <div class="when">2024 上半年</div>
@@ -120,10 +155,10 @@
         <div class="desc">ChatGLM 数据构建与对齐：清洗去重（MinHash/LSH、SimHash）、标注一致性、reward model 偏好数据。</div>
       </div>
     </div>
-    <div>
+    <div class="tl">
       <div class="item">
         <div class="when">2024.09 – 2027.06（预计）</div>
-        <div class="what">中国科学院大学 人工智能学院 · 工学硕士</div>
+        <div class="what">中国科学院大学 · 人工智能学院 · 工学硕士</div>
         <div class="desc">具身智能 / 机器人学习方向，GPA 3.75 / 4.0。</div>
       </div>
       <div class="item">
@@ -131,11 +166,21 @@
         <div class="what">渤海大学 · 智能科学与技术 · 工学学士</div>
         <div class="desc">专业排名 2 / 26。</div>
       </div>
-      <div class="item">
-        <div class="when">技术栈</div>
-        <div class="what">PyTorch · DeepSpeed · flow matching</div>
-        <div class="desc">LIBERO / CALVIN / RoboTwin 2.0 / MuJoCo / LeRobot · ROS 2 与 rosbridge · RealSense / Orbbec RGB-D · MediaPipe · Python / C++ / Shell / LaTeX</div>
-      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <h2 class="sec">技能 <small>Skills</small></h2>
+  <div class="rule"></div>
+  <div class="grid2">
+    <div>
+      <div class="skill-group"><div class="k">研究方法</div><div class="v">受控配对实验（McNemar / paired bootstrap）· 机制探针与消融 · benchmark 审计 · 数据合成与执行验证</div></div>
+      <div class="skill-group"><div class="k">模型与训练</div><div class="v">PyTorch · DeepSpeed · flow matching / rectified flow · V-JEPA 2 · MMDiT / DiT · 6B 级 world-action model 微调</div></div>
+    </div>
+    <div>
+      <div class="skill-group"><div class="k">仿真与机器人</div><div class="v">LIBERO / LIBERO-Plus · RoboTwin 2.0 · CALVIN / L-CALVIN · MuJoCo · LeRobot · SimplerEnv · ROS 2 / rosbridge · RealSense / Orbbec RGB-D</div></div>
+      <div class="skill-group"><div class="k">语言与工具</div><div class="v">Python · C/C++ · Shell · LaTeX · MediaPipe · OpenCV</div></div>
     </div>
   </div>
 </section>

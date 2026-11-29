@@ -10,7 +10,7 @@
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
+    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
     <ul>
       <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
@@ -18,81 +18,97 @@
   </div>
 </nav>
 
-<div class="wrap">
-<div class="page-head">
-  <span class="badge neg">分析论文 撰写中</span>
-  <h1>LCCBWM：收缩买到保真度，<br>买不到决策效用</h1>
-  <div class="tagline">一个可证明压低复合误差的 contractive latent world model——以及对"这个可证明性质到底买到了什么"的诚实清算。</div>
-  <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/LCCBWM" target="_blank">代码（仓库暂私有）</a>
+<div class="hero-band">
+  <div class="content">
+    <div class="page-head">
+      <span class="badge neg">分析论文 撰写中</span>
+      <h1>LCCBWM：收缩买到保真度，买不到决策效用</h1>
+      <div class="tagline">一个可证明压低复合误差的 contractive latent world model——以及对"这个可证明性质到底买到了什么"的诚实清算。</div>
+      <div class="btn-row">
+        <a class="btn ghost" href="https://github.com/DontyHe/LCCBWM" target="_blank">代码（仓库暂私有）</a>
+      </div>
+    </div>
   </div>
 </div>
 
-<section>
-  <h2 class="sec">研究问题</h2>
-  <p>
-  长程 world-model rollout 的退化来自逐步 transition 误差的复合。如果学到的 transition 算子在 latent space 里是
-  <b>contractive</b> 的（Lipschitz 常数 &lt; 1），rollout 误差的增速就被可证明地压低。
-  我要回答的问题：这个保证能不能转化为 <i>policy</i> 或 <i>monitor</i> 用得上的东西？
-  </p>
+<div class="content">
 
-  <figure class="arch">
-    <img src="../assets/img/arch_lccbwm.png" alt="LCCBWM 架构图">
-    <figcaption>架构 —— V-JEPA 2 encoder 产生 latent belief，contractive transition（Lipschitz &lt; 1）在动作条件下向前 rollout；上方 fidelity readout 显著为正，下方 control readout 为负。</figcaption>
-  </figure>
+<div class="stat-row">
+  <div class="stat"><div class="num green">−36.8%</div><div class="lab">rollout 误差增速 log-slope<br>（n=9 seeds，power ≥0.98）</div></div>
+  <div class="stat"><div class="num green">0.801 → 0.275</div><div class="lab">h=17–32 长程误差<br>（无收缩 → 最强收缩）</div></div>
+  <div class="stat"><div class="num violet">9 seeds</div><div class="lab">跨收缩等级 L0–L3<br>dose–response 单调</div></div>
+  <div class="stat"><div class="num red">0 增益</div><div class="lab">动作选择 / value ordering<br>OOD 全部为零或负</div></div>
+</div>
 
-  <h2 class="sec">架构</h2>
-  <p>
-  建立在 <b>V-JEPA 2</b> latent 上的 belief-state world model：视觉编码器产生 latent belief，收缩正则化的
-  transition 算子在动作条件下把 belief 向前推，policy 与监控头读取 rollout 出的 belief。语言条件走 policy 分支。
-  在 CALVIN（D→D）与 LIBERO 上按收缩强度 L0–L3 训练评测，并对收缩系数做 dose–response 序列。
-  </p>
+<h2 class="psec">研究问题</h2>
+<p>
+长程 world-model rollout 的退化来自逐步 transition 误差的复合。如果学到的 transition 算子在 latent space 里是
+<b>contractive</b> 的（Lipschitz 常数 &lt; 1），rollout 误差的增速就被可证明地压低。
+我要回答的问题：这个保证能不能转化为 <i>policy</i> 或 <i>monitor</i> 用得上的东西？
+</p>
 
-  <h2 class="sec">实验方法</h2>
-  <p>
-  两组读数。<b>Fidelity 组</b>：多步 rollout 误差相对 ground-truth 未来 latent 的增长曲线，按收缩等级、
-  9 个训练 seeds 测量。<b>效用组</b>：rollout 出的 belief 能否支撑动作选择（匹配噪声下的候选重排）、
-  decision-relevant 子空间里的 value ordering、以及分布外偏移下的 graceful degradation。
-  </p>
+<figure class="arch">
+  <img src="../assets/img/arch_lccbwm.png" alt="LCCBWM 架构图">
+  <figcaption>架构 —— V-JEPA 2 encoder 产生 latent belief，contractive transition（Lipschitz &lt; 1）在动作条件下向前 rollout；保真度读数显著为正，控制读数为负。</figcaption>
+</figure>
 
-  <h2 class="sec">实验结论</h2>
-  <table class="results">
-    <tr><th>读数</th><th>结论</th></tr>
-    <tr><td>误差增速（保真度）</td><td>收缩使 rollout 误差 log-slope <b>−36.8%</b>（n=9 seeds，power ≥0.98）；dose–response 单调。</td></tr>
-    <tr><td>长程误差</td><td>h=17–32 的 rollout 误差：<b>0.801</b>（无收缩）→ <b>0.275</b>（最强收缩）。</td></tr>
-    <tr><td>动作选择</td><td>world model 对 VLA 候选重排<b>无增益</b>（73.9% vs 随机重排 77.6%——差距来自候选噪声而非预见力）。</td></tr>
-    <tr><td>Value ordering</td><td>收缩在 decision-relevant latent 子空间里<b>反转</b> value 排序——稳定保真度的性质恰恰扭曲了控制相关结构。</td></tr>
-    <tr><td>分布外</td><td>无 graceful degradation：各 regime 的 OOD 读数统计上为零。</td></tr>
-  </table>
+<h2 class="psec">架构</h2>
+<p>
+建立在 <b>V-JEPA 2</b> latent 上的 belief-state world model：视觉编码器产生 latent belief，收缩正则化的
+transition 算子在动作条件下把 belief 向前推，policy 与监控头读取 rollout 出的 belief。语言条件走 policy 分支。
+在 CALVIN（D→D）与 LIBERO 上按收缩强度 L0–L3 训练评测，并对收缩系数做 dose–response 序列。
+</p>
 
-  <h2 class="sec">一句话结论</h2>
-  <p>
-  保证完全按证明的那样生效——然后停在那里。收缩改善长程保真度，但不迁移到动作选择、value 估计或 OOD 鲁棒性。
-  我把它读作 <b>objective-mismatch</b>：表征所保证的与策略所需要的不是同一种货币，论文画出了兑换失败的位置。
-  </p>
+<h2 class="psec">实验方法</h2>
+<p>
+两组读数。<b>Fidelity 组</b>：多步 rollout 误差相对 ground-truth 未来 latent 的增长曲线，按收缩等级、
+9 个训练 seeds 测量。<b>效用组</b>：rollout 出的 belief 能否支撑动作选择（匹配噪声下的候选重排）、
+decision-relevant 子空间里的 value ordering、以及分布外偏移下的 graceful degradation。
+</p>
 
-  <h2 class="sec">Rollout</h2>
-  <div class="video-grid three">
-    <div class="vid">
-      <video src="../assets/videos/lccbwm_rollout_1.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">LIBERO-Spatial · 视觉干扰下的抓放 rollout</div>
-    </div>
-    <div class="vid">
-      <video src="../assets/videos/lccbwm_rollout_2.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">LIBERO-Spatial · 桌面 pick-and-place</div>
-    </div>
-    <div class="vid">
-      <video src="../assets/videos/lccbwm_rollout_3.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">LIBERO-Spatial · 抽屉取物</div>
-    </div>
+<h2 class="psec">实验结论</h2>
+<table class="results">
+  <tr><th>读数</th><th>结论</th></tr>
+  <tr><td>误差增速（保真度）</td><td>收缩使 rollout 误差 log-slope <b>−36.8%</b>（n=9 seeds，power ≥0.98）；dose–response 单调。</td></tr>
+  <tr><td>长程误差</td><td>h=17–32 的 rollout 误差：<b>0.801</b>（无收缩）→ <b>0.275</b>（最强收缩）。</td></tr>
+  <tr><td>动作选择</td><td>world model 对 VLA 候选重排<b>无增益</b>（73.9% vs 随机重排 77.6%——差距来自候选噪声而非预见力）。</td></tr>
+  <tr><td>Value ordering</td><td>收缩在 decision-relevant latent 子空间里<b>反转</b> value 排序——稳定保真度的性质恰恰扭曲了控制相关结构。</td></tr>
+  <tr><td>分布外</td><td>无 graceful degradation：各 regime 的 OOD 读数统计上为零。</td></tr>
+</table>
+
+<h2 class="psec">一句话结论</h2>
+<p>
+保证完全按证明的那样生效——然后停在那里。收缩改善长程保真度，但不迁移到动作选择、value 估计或 OOD 鲁棒性。
+我把它读作 <b>objective-mismatch</b>：表征所保证的与策略所需要的不是同一种货币，论文画出了兑换失败的位置。
+</p>
+
+<h2 class="psec">Rollout</h2>
+<div class="video-grid three">
+  <div class="vid">
+    <video src="../assets/videos/lccbwm_rollout_1.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">LIBERO-Spatial · 视觉干扰下的抓放 rollout</div>
   </div>
-</section>
+  <div class="vid">
+    <video src="../assets/videos/lccbwm_rollout_2.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">LIBERO-Spatial · 桌面 pick-and-place</div>
+  </div>
+  <div class="vid">
+    <video src="../assets/videos/lccbwm_rollout_3.mp4" autoplay muted loop playsinline></video>
+    <div class="cap">LIBERO-Spatial · 抽屉取物</div>
+  </div>
+</div>
+
+<div class="pager">
+  <a href="lejepa.html"><div class="dir">← 上一项</div><div class="t">LeWM × JEPA-DiT VLA</div></a>
+  <a class="next" href="pwp3d.html"><div class="dir">下一项 →</div><div class="t">PWP-3D — 点云作为推断</div></a>
+</div>
+
 </div>
 
 <footer>
-  <div class="wrap">
+  <div class="content">
     <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html">← 返回项目列表</a></div>
+    <div><a href="../index.html#projects">返回项目列表</a></div>
   </div>
 </footer>
 

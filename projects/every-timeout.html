@@ -10,7 +10,7 @@
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
+    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
     <ul>
       <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
@@ -18,73 +18,88 @@
   </div>
 </nav>
 
-<div class="wrap">
-<div class="page-head">
-  <span class="badge review">一作论文 · 在投（ICLR 2027）</span>
-  <h1>Every Failure Is a Timeout:<br>失败模式的同质化让机器人策略评测器不可验证</h1>
-  <!-- NOTE: 12-16 ICLR 出结果后更新本行与下方按钮（录用→正式 venue；被拒→挂 arXiv 并改"转投中"） -->
-  <div class="tagline">当所有失败在时钟看来都一样时，一致率统计无法区分"看画面的 judge"和"不看画面的 judge"。</div>
-  <div class="btn-row">
-    <a class="btn" href="#">论文（评审结束后放出链接）</a>
-    <a class="btn ghost" href="https://github.com/DontyHe" target="_blank">代码（随论文开源）</a>
+<div class="hero-band">
+  <div class="content">
+    <div class="page-head">
+      <span class="badge review">一作论文 · 在投（ICLR 2027）</span>
+      <!-- NOTE: 12-16 ICLR 出结果后更新本行与按钮（录用→正式 venue；被拒→挂 arXiv 并改"转投中"） -->
+      <h1>Every Failure Is a Timeout</h1>
+      <div class="tagline">失败模式的同质化让机器人策略评测器不可验证——当所有失败在时钟看来都一样时，一致率统计无法区分"看画面的 judge"和"不看画面的 judge"。</div>
+      <div class="btn-row">
+        <a class="btn" href="#">论文（评审结束后放出链接）</a>
+        <a class="btn ghost" href="https://github.com/DontyHe" target="_blank">代码（随论文开源）</a>
+      </div>
+    </div>
   </div>
 </div>
 
-<section>
-  <h2 class="sec">研究问题</h2>
-  <p>
-  机器人策略普遍用 <b>success-stop 协议</b>评测：策略成功即终止回合，失败则跑满时长上限。而现代策略（OpenVLA、Octo、π
-  系列）的动作空间里<b>没有终止通道</b>——失败时只能超时，所有失败回合的时长都恰好等于上限 H。
-  于是"时长"单独就能完美预测成败标签。
-  </p>
-  <p style="margin-top:10px">
-  这直接击穿了评测器验证：一个只读 judge 自己的分数列和时长列、<b>完全不看画面</b>的 frame-blind witness，
-  可以把 judge 的 AUROC、calibration 曲线、Brier 分数和全部 138 个 ROC 工作点<b>逐位复现</b>。
-  与真值的高一致率不再能证明 VLM judge 看了画面——在这份数据上，这个问题本身不可识别。
-  </p>
+<div class="content">
 
-  <figure class="arch">
-    <img src="../assets/img/arch_timeout.png" alt="机制与修复总览">
-    <figcaption>机制总览 —— 左：stop-on-success 协议下时长单独决定标签；中：frame-blind witness 逐位复现 judge 统计量；右：fixed-horizon 记录协议切断时长泄漏、恢复证据供给。</figcaption>
-  </figure>
+<div class="stat-row">
+  <div class="stat"><div class="num red">2 / 47</div><div class="lab">SimplerEnv + LIBERO 47 格中<br>可认证任何 judge 的格数</div></div>
+  <div class="stat"><div class="num">1.000</div><div class="lab">屏蔽终止通道后<br>时钟 AUROC（证据归零）</div></div>
+  <div class="stat"><div class="num green">20 / 20</div><div class="lab">域外 benchmark 定量预测<br>全部兑现</div></div>
+  <div class="stat"><div class="num">+39.6%</div><div class="lab">fixed-horizon 修复的<br>仿真步开销</div></div>
+</div>
 
-  <h2 class="sec">方法</h2>
-  <p>
-  我把"评测器验证"形式化为一个可识别性问题，并给出三件工具：<b>conditional frame-blind witness</b>（构造上述只看时钟的评分器）、
-  <b>evidence budget</b>（时钟会判错的成败对数量——唯一能区分 judge 与时钟的样本）、<b>randomization floor</b>
-  （在 δ 水平上认证任何 judge 所需的最少证据对数的闭式下界）。在此基础上：对 SimplerEnv 与 LIBERO 的
-  47 个 policy×task 格做证据普查；对 RT-1-X 做因果干预——在评测框架读取之前把 terminate 通道逐步置零；
-  最后提出修复协议 <b>fixed-horizon recording</b>：所有回合跑相同长度，时长不再携带标签信息。
-  </p>
+<h2 class="psec">研究问题</h2>
+<p>
+机器人策略普遍用 <b>success-stop 协议</b>评测：策略成功即终止回合，失败则跑满时长上限。而现代策略（OpenVLA、Octo、π
+系列）的动作空间里<b>没有终止通道</b>——失败时只能超时，所有失败回合的时长都恰好等于上限 H。于是"时长"单独就能完美预测成败标签。
+</p>
+<p style="margin-top:10px">
+这直接击穿了评测器验证：一个只读 judge 自己的分数列和时长列、<b>完全不看画面</b>的 frame-blind witness，
+可以把 judge 的 AUROC、calibration 曲线、Brier 分数和全部 138 个 ROC 工作点<b>逐位复现</b>。
+与真值的高一致率不再能证明 VLM judge 看了画面——在这份数据上，这个问题本身不可识别。
+</p>
 
-  <figure class="arch">
-    <img src="../assets/img/everytimeout_figR1.png" alt="witness 与 evidence budget">
-    <figcaption>Figure R1 —— frame-blind witness 仅凭时长即可复现 judge 报告的统计量；evidence budget 度量"时钟可能出错"的回合对。</figcaption>
-  </figure>
+<figure class="arch">
+  <img src="../assets/img/arch_timeout.png" alt="机制与修复总览">
+  <figcaption>机制总览 —— 左：stop-on-success 协议下时长单独决定标签；中：frame-blind witness 逐位复现 judge 统计量；右：fixed-horizon 记录协议切断时长泄漏、恢复证据供给。</figcaption>
+</figure>
 
-  <h2 class="sec">实验结论</h2>
-  <table class="results">
-    <tr><th>实验</th><th>结论</th></tr>
-    <tr><td>证据普查</td><td>47 格（SimplerEnv + LIBERO）中仅 <b>2/47</b> 携带认证任何 judge 所需的最低证据量；更严判据下 <b>0/47</b>。</td></tr>
-    <tr><td>Witness 复现</td><td>judge 的 AUROC、calibration、Brier 与 138 个 ROC 点被<b>逐位</b>复现，全程不接触任何一帧画面。</td></tr>
-    <tr><td>因果干预</td><td>屏蔽 RT-1-X 的 terminate 通道：时钟 AUROC 0.818 / 0.885 → <b>1.000</b>；证据 72 / 41 对 → <b>0</b>。泄漏在协议，不在 judge。</td></tr>
-    <tr><td>Fixed-horizon 修复</td><td>恢复证据供给（等预算检出概率 0.000 → <b>0.88–1.00</b>），仿真步数 <b>+39.6%</b>，不增加 rollout 数。</td></tr>
-    <tr><td>标签膨胀</td><td>达成率口径最高报出终态成功率的 <b>1.71 倍</b>。</td></tr>
-    <tr><td>域外验证</td><td>在两个全新 benchmark（LIBERO-Plus、RoboCasa）上 <b>20/20</b> 条定量预测全部兑现——包括修复恢复证据的格、以及派生时钟仍然更强的格。</td></tr>
-  </table>
+<h2 class="psec">方法</h2>
+<p>
+我把"评测器验证"形式化为一个可识别性问题，并给出三件工具：<b>conditional frame-blind witness</b>（构造上述只看时钟的评分器）、
+<b>evidence budget</b>（时钟会判错的成败对数量——唯一能区分 judge 与时钟的样本）、<b>randomization floor</b>
+（在 δ 水平上认证任何 judge 所需的最少证据对数的闭式下界）。在此基础上：对 SimplerEnv 与 LIBERO 的
+47 个 policy×task 格做证据普查；对 RT-1-X 做因果干预——在评测框架读取之前把 terminate 通道逐步置零；
+最后提出修复协议 <b>fixed-horizon recording</b>：所有回合跑相同长度，时长不再携带标签信息。
+</p>
 
-  <h2 class="sec">一句话结论</h2>
-  <p>
-  "无法验证"不等于"没有能力"——它是采集协议的性质，且在采集之前就能判定。fixed-horizon 记录必要且便宜，但不充分：
-  派生时钟与依赖历史计数器的标签仍约束着一致率统计能证明什么。论文给出了这条边界。
-  </p>
-</section>
+<figure class="arch">
+  <img src="../assets/img/everytimeout_figR1.png" alt="witness 与 evidence budget">
+  <figcaption>Figure R1 —— frame-blind witness 仅凭时长即可复现 judge 报告的统计量；evidence budget 度量"时钟可能出错"的回合对。</figcaption>
+</figure>
+
+<h2 class="psec">实验结论</h2>
+<table class="results">
+  <tr><th>实验</th><th>结论</th></tr>
+  <tr><td>证据普查</td><td>47 格（SimplerEnv + LIBERO）中仅 <b>2/47</b> 携带认证任何 judge 所需的最低证据量；更严判据下 <b>0/47</b>。</td></tr>
+  <tr><td>Witness 复现</td><td>judge 的 AUROC、calibration、Brier 与 138 个 ROC 点被<b>逐位</b>复现，全程不接触任何一帧画面。</td></tr>
+  <tr><td>因果干预</td><td>屏蔽 RT-1-X 的 terminate 通道：时钟 AUROC 0.818 / 0.885 → <b>1.000</b>；证据 72 / 41 对 → <b>0</b>。泄漏在协议，不在 judge。</td></tr>
+  <tr><td>Fixed-horizon 修复</td><td>恢复证据供给（等预算检出概率 0.000 → <b>0.88–1.00</b>），仿真步数 <b>+39.6%</b>，不增加 rollout 数。</td></tr>
+  <tr><td>标签膨胀</td><td>达成率口径最高报出终态成功率的 <b>1.71 倍</b>。</td></tr>
+  <tr><td>域外验证</td><td>在两个全新 benchmark（LIBERO-Plus、RoboCasa）上 <b>20/20</b> 条定量预测全部兑现——包括修复恢复证据的格、以及派生时钟仍然更强的格。</td></tr>
+</table>
+
+<h2 class="psec">一句话结论</h2>
+<p>
+"无法验证"不等于"没有能力"——它是采集协议的性质，且在采集之前就能判定。fixed-horizon 记录必要且便宜，但不充分：
+派生时钟与依赖历史计数器的标签仍约束着一致率统计能证明什么。论文给出了这条边界。
+</p>
+
+<div class="pager">
+  <a href="vla-jepa.html"><div class="dir">← 上一项</div><div class="t">VLA-JEPA — Imagination-Augmented VLA</div></a>
+  <a class="next" href="lejepa.html"><div class="dir">下一项 →</div><div class="t">LeWM × JEPA-DiT VLA</div></a>
+</div>
+
 </div>
 
 <footer>
-  <div class="wrap">
+  <div class="content">
     <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html">← 返回项目列表</a></div>
+    <div><a href="../index.html#projects">返回项目列表</a></div>
   </div>
 </footer>
 
