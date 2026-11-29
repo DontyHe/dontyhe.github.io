@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUBO-i5H + AGV 移动操作抓取 — 贺斌</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
+
+<h1>Marker-Compensated Hand-Eye Calibration and Rack↔AGV Pick-Place on an AUBO-i5H Mobile Manipulation Platform</h1>
+<p class="subtitle">基于 AUBO-i5H 机械臂与 AGV 的移动操作抓取：坐标链、单 Marker 眼在手标定与到位补偿</p>
+<p class="authors">贺斌</p>
+<p class="affil">深圳华大智造科技股份有限公司 · 校企联培（2026.05–09，已交接）· 在团队已有感知与车端栈之上二次开发</p>
+<div class="icons">
+  <span class="badge">真机系统工程</span>
+  <span class="badge">17 篇技术文档与闭环教程</span>
+  <span class="badge">代码：公司内网，不公开</span>
+</div>
+
+<div class="grid2">
+  <figure><img src="../assets/img/mgi_handeye_before.png" alt="Hand-eye before"><figcaption>手眼相机 · 接近前（检测框、SAM-6D 掩码、像素偏移向量 dx = −59.9 px, dy = −4.4 px）</figcaption></figure>
+  <figure><img src="../assets/img/mgi_third_after.png" alt="Third-person after"><figcaption>第三人称相机 · 接近后（同一回合，独立机器人状态回读确认）</figcaption></figure>
+</div>
+<p class="note" style="margin-top:12px">机械臂接近料架上目标箱体的双视角观测，叠加 YOLO 实例分割、SAM-6D 掩码与像素偏移向量标注。全部动作经 ROS 2 rosbridge 以点到点 Action 下发，并以独立的机器人状态订阅确认实际运动。</p>
+
+<p class="lead">在团队已有的 YOLO 实例分割与 SAM-6D 位姿服务之上，我们完成了从 6D 位姿到机械臂基座的坐标链转换与质量门控，设计了单 ArUco 标记的眼在手标定流程，并以标记的多帧观测补偿 AGV 到位误差，实现了桌面料架与 AGV 料架之间的往返抓放<b>运动闭环</b>。接口返回成功不被视为运动证据；验收结论为运动与夹爪反馈联调通过、业务闭环（物体落位）未验收——本页按此边界陈述。</p>
+
+<h2>方法</h2>
+<figure>
+  <img src="../assets/figures/placeholder_mgi_chain.png" alt="Coordinate chain">
+  <figcaption><b>图 1　坐标链。</b>SAM-6D 位姿 → 单位与中心偏移修正 → 手眼链 → 末端 → 基座 → 料架标记 → AGV 料架。（示意图待补）</figcaption>
+</figure>
+<p><b>坐标链与质量门控。</b>SAM-6D 输出的位姿经单位与中心偏移修正、手眼链、工具逆变换、姿态唯一化与回环校验转换到基座坐标系；检测到类别可疑（如蓝色枪头盒被识别为孔板）时停止下游抓取，而非按数值继续。</p>
+<p><b>单 Marker 眼在手标定。</b>以固定于料架的单个 ArUco 标记（DICT_4X4_50，30 mm）在 12 个姿态下观测求解手眼变换，重投影均值 0.151 px、最大 0.211 px；闭环一致性以基座系下标记位置的离散度衡量，模长 3.1 mm，姿态最大偏差 2.31°。团队 2025 年的棋盘格数据经离线重算为 0.120 px / 1.03 mm，作为对照。</p>
+<p><b>AGV 到位补偿。</b>标记固定于料架，其多帧观测给出 AGV 相对料架的停靠误差（实测 20–27 mm），仅作用于料架侧目标；车上料架随 AGV 运动，相对基座不变，故不补偿。</p>
+<p><b>驱动封装。</b>ROS 2 Humble + rosbridge，客户端经 WebSocket 调用点到点关节与笛卡尔 Action（速度比 0.05）；动作后等待新的机器人状态样本、比较末端变化并等待稳定；残留任务即发停止，仍不释放则拒绝下一条运动；默认 dry-run 与显式执行授权。</p>
+
+<h2>结果</h2>
+<table>
+  <tr><th>项目</th><th>读数</th><th>验证方式</th></tr>
+  <tr><td>手眼标定重投影误差</td><td>均值 0.151 px / 最大 0.211 px</td><td>12 姿态单 ArUco 求解（团队棋盘格对照 0.120 px）</td></tr>
+  <tr><td>基座系下标记位置离散度</td><td>3.1 mm（姿态最大偏差 2.31°）</td><td>闭环一致性：12 个姿态各自反算标记位置</td></tr>
+  <tr><td>AGV 到位误差</td><td>实测 20–27 mm</td><td>料架侧标记多帧观测，仅补偿料架侧目标</td></tr>
+  <tr><td>单向流程</td><td>12 步全部验证</td><td>独立机器人状态回读</td></tr>
+  <tr><td>完整往返一轮</td><td>运动与夹爪反馈已验证；物体落位未验收</td><td>AGV 导航 → 标记观测 → 抓取 → 料架侧放置 → 反向抓取 → 放置</td></tr>
+</table>
+
+<div class="grid2">
+  <figure><img src="../assets/img/mgi_sam6d_pose.png" alt="SAM-6D pose"><figcaption>SAM-6D 分割与 6D 位姿可视化（蓝盒）</figcaption></figure>
+  <figure><img src="../assets/img/mgi_aruco_rack.png" alt="ArUco rack"><figcaption>料架上的 ArUco 标记（前景），桌面料架与目标箱体</figcaption></figure>
+</div>
+<figure>
+  <img src="../assets/img/mgi_desk2_obs.png" alt="Desk2 observation">
+  <figcaption>desk2 闭环的观察位彩色图（第三人称）。</figcaption>
+</figure>
+
+<h2>说明</h2>
+<p>本项目的产出是一套可审计的工程链路——每一步运动由独立反馈确认、标定精度以数字验收——而非已验收的业务系统。仓内上游开源项目的演示视频未在本页使用；自采闭环运行视频待补。</p>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
+</div>
+</body>
+</html>

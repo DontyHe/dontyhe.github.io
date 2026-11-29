@@ -4,104 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Every Failure Is a Timeout — 贺斌</title>
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
 
-<nav class="top">
-  <div class="wrap">
-    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
-    <ul>
-      <li><a href="../index.html#projects">项目</a></li>
-      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
-    </ul>
-  </div>
-</nav>
-
-<div class="hero-band">
-  <div class="content">
-    <div class="page-head">
-      <span class="badge review">一作论文 · 在投（ICLR 2027）</span>
-      <!-- NOTE: 12-16 ICLR 出结果后更新本行与按钮（录用→正式 venue；被拒→挂 arXiv 并改"转投中"） -->
-      <h1>Every Failure Is a Timeout</h1>
-      <div class="tagline">失败模式的同质化让机器人策略评测器不可验证——当所有失败在时钟看来都一样时，一致率统计无法区分"看画面的 judge"和"不看画面的 judge"。</div>
-      <div class="btn-row">
-        <a class="btn" href="#">论文（评审结束后放出链接）</a>
-        <a class="btn ghost" href="https://github.com/DontyHe" target="_blank">代码（随论文开源）</a>
-      </div>
-    </div>
-  </div>
+<h1>Every Failure Is a Timeout: Failure-Mode Homogeneity Makes Robot Policy Evaluators Unverifiable</h1>
+<p class="subtitle">失败模式同质化使机器人策略评测器不可验证</p>
+<p class="authors">贺斌 与 合作者</p>
+<p class="affil">¹ 中国科学院大学 人工智能学院　² 中国科学院自动化所（研究实习）</p>
+<div class="icons">
+  <span class="badge acc">ICLR 2027 · 在审（第一作者）</span>
+  <span class="badge">论文 PDF：评审结束后放出</span>
+  <span class="badge">代码与采集池：随论文开源</span>
+  <span class="badge">后续研究预注册：OSF 冻结</span>
 </div>
 
-<div class="content">
-
-<div class="stat-row">
-  <div class="stat"><div class="num red">2 / 47</div><div class="lab">SimplerEnv + LIBERO 47 格中<br>可认证任何 judge 的格数</div></div>
-  <div class="stat"><div class="num">1.000</div><div class="lab">屏蔽终止通道后<br>时钟 AUROC（证据归零）</div></div>
-  <div class="stat"><div class="num green">20 / 20</div><div class="lab">域外 benchmark 定量预测<br>全部兑现</div></div>
-  <div class="stat"><div class="num">+39.6%</div><div class="lab">fixed-horizon 修复的<br>仿真步开销</div></div>
-</div>
-
-<h2 class="psec">研究问题</h2>
-<p>
-机器人策略普遍用 <b>success-stop 协议</b>评测：策略成功即终止回合，失败则跑满时长上限。而现代策略（OpenVLA、Octo、π
-系列）的动作空间里<b>没有终止通道</b>——失败时只能超时，所有失败回合的时长都恰好等于上限 H。于是"时长"单独就能完美预测成败标签。
-</p>
-<p style="margin-top:10px">
-这直接击穿了评测器验证：一个只读 judge 自己的分数列和时长列、<b>完全不看画面</b>的 frame-blind witness，
-可以把 judge 的 AUROC、calibration 曲线、Brier 分数和全部 138 个 ROC 工作点<b>逐位复现</b>。
-与真值的高一致率不再能证明 VLM judge 看了画面——在这份数据上，这个问题本身不可识别。
-</p>
-
-<figure class="arch">
-  <img src="../assets/img/arch_timeout.png" alt="机制与修复总览">
-  <figcaption>机制总览 —— 左：stop-on-success 协议下时长单独决定标签；中：frame-blind witness 逐位复现 judge 统计量；右：fixed-horizon 记录协议切断时长泄漏、恢复证据供给。</figcaption>
+<figure>
+  <img src="../assets/figures/timeout_fig1.png" alt="Figure 1">
+  <figcaption><b>图 1　frame-blind witness。</b>评分只在时长决定的成败类内部置换（a）；由此得到的不看画面的评分器与评判器在 AUROC、Brier、ECE、准确率、TPR、FPR 上完全一致到最后一位（b）；跨条件的最大分数变化与被重新评分的回合比例（c）。</figcaption>
 </figure>
 
-<h2 class="psec">方法</h2>
-<p>
-我把"评测器验证"形式化为一个可识别性问题，并给出三件工具：<b>conditional frame-blind witness</b>（构造上述只看时钟的评分器）、
-<b>evidence budget</b>（时钟会判错的成败对数量——唯一能区分 judge 与时钟的样本）、<b>randomization floor</b>
-（在 δ 水平上认证任何 judge 所需的最少证据对数的闭式下界）。在此基础上：对 SimplerEnv 与 LIBERO 的
-47 个 policy×task 格做证据普查；对 RT-1-X 做因果干预——在评测框架读取之前把 terminate 通道逐步置零；
-最后提出修复协议 <b>fixed-horizon recording</b>：所有回合跑相同长度，时长不再携带标签信息。
-</p>
+<p class="lead">我们证明机器人策略自动评测中一个被广泛忽视的结构性事实：<b>当策略的动作空间不包含终止通道时，stop-on-success 协议下的所有失败回合长度相同，回合时长单独即可完美分类成败</b>。此时以"与真值标签的高一致率"验证视觉语言评判器的做法不再构成证据——我们构造的 frame-blind witness 在不接触任何帧的情况下逐位复现了评判器的 AUROC、校准曲线与 Brier 分数。我们将评测器验证形式化为可识别性问题，给出证据预算与随机化认证下界，对 SimplerEnv 与 LIBERO 的 47 个评测条件做证据普查，并以受控干预确认混淆源在采集协议而非评判器；进而提出固定时域记录协议并系统评估其效果与边界。</p>
 
-<figure class="arch">
-  <img src="../assets/img/everytimeout_figR1.png" alt="witness 与 evidence budget">
-  <figcaption>Figure R1 —— frame-blind witness 仅凭时长即可复现 judge 报告的统计量；evidence budget 度量"时钟可能出错"的回合对。</figcaption>
+<h2>失败模式的同质化</h2>
+<figure>
+  <img src="../assets/figures/timeout_fig2.png" alt="Figure 2">
+  <figcaption><b>图 2　失败普查。</b>（a）各条件下成功与失败回合的时长分布：无终止通道的策略失败全部终止于视界 H，时长评分的 AUROC 恰为 1.000；唯一带终止维度的 RT-1-X 有部分失败支持重叠区间（0.818 / 0.885）。（b）Octo-Base 340 次与 Octo-Small 306 次失败无一提前终止；RT-1-X 的 296 次失败中 179 次（60.5%）提前终止。</figcaption>
 </figure>
+<p>现代通用策略（OpenVLA、Octo、π 系列）的动作空间没有终止维度。在成功即终止、失败跑满视界的采集协议下，失败只能以超时发生，所有失败回合的时长恰等于 H；成功回合则在更早的时刻终止。于是回合时长成为一个完美的成败分类器，任何读取时长列的统计量都能复现评判器的类条件指标。</p>
 
-<h2 class="psec">实验结论</h2>
-<table class="results">
-  <tr><th>实验</th><th>结论</th></tr>
-  <tr><td>证据普查</td><td>47 格（SimplerEnv + LIBERO）中仅 <b>2/47</b> 携带认证任何 judge 所需的最低证据量；更严判据下 <b>0/47</b>。</td></tr>
-  <tr><td>Witness 复现</td><td>judge 的 AUROC、calibration、Brier 与 138 个 ROC 点被<b>逐位</b>复现，全程不接触任何一帧画面。</td></tr>
-  <tr><td>因果干预</td><td>屏蔽 RT-1-X 的 terminate 通道：时钟 AUROC 0.818 / 0.885 → <b>1.000</b>；证据 72 / 41 对 → <b>0</b>。泄漏在协议，不在 judge。</td></tr>
-  <tr><td>Fixed-horizon 修复</td><td>恢复证据供给（等预算检出概率 0.000 → <b>0.88–1.00</b>），仿真步数 <b>+39.6%</b>，不增加 rollout 数。</td></tr>
-  <tr><td>标签膨胀</td><td>达成率口径最高报出终态成功率的 <b>1.71 倍</b>。</td></tr>
-  <tr><td>域外验证</td><td>在两个全新 benchmark（LIBERO-Plus、RoboCasa）上 <b>20/20</b> 条定量预测全部兑现——包括修复恢复证据的格、以及派生时钟仍然更强的格。</td></tr>
+<h2>方法：把评测器验证写成可识别性问题</h2>
+<figure>
+  <img src="../assets/figures/timeout_fig3.png" alt="Figure 3">
+  <figcaption><b>图 3　固定时域记录切断时长分类器，并恢复证据供给。</b>（a）stop-on-success 下九个条件的时钟 AUROC（七个恰为 1.000），固定时域下回到随机水平 0.5。（b）九个固定时域条件下的少数类回合数均高于随机化下界（4 对）与常用阈值（30）。</figcaption>
+</figure>
+<p>我们给出三件工具。<b>Conditional frame-blind witness</b>：在时长决定的成败类内置换评判器分数，构造一个不依赖帧的评分器，使其复现评判器的全部报告统计量。<b>Evidence budget</b>：统计时钟会判错的成败对数量——即唯一能区分"看画面的评判器"与"只看时钟的评分器"的样本。<b>Randomization floor</b>：在 δ 水平上认证任意评判器所需的最少证据对数的闭式下界——赢全部 m 对的精确单侧 p 值为 2<sup>−m</sup>，δ = 0.1 时至少 4 对。该下界只依赖 δ，不依赖样本量与评判器，且可在采集之前由回合日志计算：预算是数据集的性质。</p>
+
+<h2>实验</h2>
+<h3>证据普查：47 个条件中仅 2 个可认证</h3>
+<p>对 SimplerEnv（Octo-Base、Octo-Small、RT-1-X）与 LIBERO（OpenVLA-OFT、π0.5）的 47 个 policy × task 条件做普查：27 个条件的证据供给恰为零，4 个低于下界，仅 2 个满足随机化下界；在更严格的 e-value 判据下为 0/47。普查全部在 stop-on-success 协议下进行。</p>
+
+<h3>witness 逐位复现评判器</h3>
+<table>
+  <tr><th>条件</th><th>judge AUROC</th><th>witness AUROC</th><th>逐回合最大分差</th><th>复现范围</th></tr>
+  <tr><td>S1 三条件</td><td>0.9888</td><td>0.9888</td><td>0.9999</td><td>138 个 ROC 工作点、十桶校准、混淆矩阵、Brier、ECE</td></tr>
 </table>
+<p>复现成立的含义是"帧证据为零时这些类条件统计量照样可以得到"。它不证明评判器没有看帧，而是证明在该数据上这一问题不可识别——<b>"无法验证"不等于"缺乏能力"</b>。</p>
 
-<h2 class="psec">一句话结论</h2>
-<p>
-"无法验证"不等于"没有能力"——它是采集协议的性质，且在采集之前就能判定。fixed-horizon 记录必要且便宜，但不充分：
-派生时钟与依赖历史计数器的标签仍约束着一致率统计能证明什么。论文给出了这条边界。
-</p>
+<h3>终止通道的受控干预</h3>
+<figure>
+  <img src="../assets/figures/timeout_fig4.png" alt="Figure 4">
+  <figcaption><b>图 4　协议差异与帧差。</b>（a）按早期终止口径报告的评判器 AUROC（0.9138）、时长匹配口径（0.9052）、固定时域真值（0.8298）与纯时钟（0.7879）；（b）同一 400 回合在早期终止帧与固定时域帧上的逐回合分数变化，RT-1-X 两条件 ΔAUROC +0.0187 / +0.1049。</figcaption>
+</figure>
+<p>在同一检查点、同 80 个种子回合上，于评测框架读取前将 RT-1-X 解码出的终止维度逐步置零：两个可采纳条件的时钟 AUROC 由 0.818 / 0.885 升至恰好 1.000，证据预算由 72 / 41 对降为零，34/34 次失败全部到达视界。该干预为解码时的代理干预，证明的是移除通道即移除证据这一方向。</p>
 
-<div class="pager">
-  <a href="vla-jepa.html"><div class="dir">← 上一项</div><div class="t">VLA-JEPA — Imagination-Augmented VLA</div></a>
-  <a class="next" href="lejepa.html"><div class="dir">下一项 →</div><div class="t">LeWM × JEPA-DiT VLA</div></a>
+<h3>固定时域记录协议及其边界</h3>
+<figure>
+  <img src="../assets/figures/timeout_fig7.png" alt="Figure 7">
+  <figcaption><b>图 7　stop-on-success 从未记录的两种结局。</b>（a）同一初始状态的两条回合：上排终态失败，下排终态成功；t ≥ t* 的帧在 stop-on-success 下不会被记录。（b）38 条终态成功回合在视界处的状态：13 条仍持物，25 条物体已回到桌面。（c）承载成功标签的依据：28 条由不衰减的历史计数器承载，9 条由实时抓持承载。</figcaption>
+</figure>
+<p>所有回合运行至视界 H，同时记录首次达成步与终态判定；回合数不变，时长构造性地不再携带标签信息（重采集 1,800 回合后 duration AUROC = 0.500）。在匹配单元的精确符号检验下 16/18 个评判臂获得认证（Holm α = 0.1）；按初始态聚类后认证阶梯的 Holm 计数中位数为 2/18。协议的边界同样被报告：由首次成功步重建的派生时钟在 14/18 个臂上仍胜过评判器；仿真步数开销 +39.6%。stop-on-success 口径下报告的成功率（达成率）相对终态成功口径最高达 1.711 倍，全池 1.128 倍。</p>
+<figure>
+  <img src="../assets/figures/timeout_fig6.png" alt="Figure 6">
+  <figcaption><b>图 6　聚类边界。</b>（a）认证率 N1 在回合层（灰）与每初始态一回合（橙）之间的落差；（b）重复初始态下 N1 的下降幅度（12 臂中位 0.26）远大于 200 个不同初始态的对照（≈0）。</figcaption>
+</figure>
+<figure>
+  <img src="../assets/figures/timeout_fig5.png" alt="Figure 5">
+  <figcaption><b>图 5　后果：在 800 回合上拟合的时长规则比全部评判器少犯已提交裁决错误</b>（0.1848 对 0.2389–0.3665），且效应只相对网关臂出现。</figcaption>
+</figure>
+
+<h3>域外预注册预测</h3>
+<p>在两个全新基准（LIBERO-Plus、RoboCasa）上预注册的 20 条定量预测全部兑现（评审期补充实验），包括修复后恢复证据的条件与派生时钟仍占优的条件。</p>
+
+<h2>结论</h2>
+<p>固定时域记录是必要且廉价的修复，但不充分；论文给出了"一致率统计能证明什么"的边界，并把评测器验证从经验性问题转为采集前可判定的可识别性问题。</p>
+
+<h2>BibTeX</h2>
+<pre class="bibtex">@inproceedings{he2027everyfailure,
+  title     = {Every Failure Is a Timeout: Failure-Mode Homogeneity Makes Robot Policy Evaluators Unverifiable},
+  author    = {He, Bin and others},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  note      = {Under review}
+}</pre>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
 </div>
-
-</div>
-
-<footer>
-  <div class="content">
-    <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html#projects">返回项目列表</a></div>
-  </div>
-</footer>
-
 </body>
 </html>

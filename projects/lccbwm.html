@@ -3,114 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LCCBWM — Contractive Belief World Model — 贺斌</title>
-<link rel="stylesheet" href="../style.css">
+<title>LCCBWM — 贺斌</title>
+<link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
 
-<nav class="top">
-  <div class="wrap">
-    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
-    <ul>
-      <li><a href="../index.html#projects">项目</a></li>
-      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
-    </ul>
-  </div>
-</nav>
-
-<div class="hero-band">
-  <div class="content">
-    <div class="page-head">
-      <span class="badge neg">分析论文 撰写中</span>
-      <h1>LCCBWM：收缩买到保真度，买不到决策效用</h1>
-      <div class="tagline">一个可证明压低复合误差的 contractive latent world model——以及对"这个可证明性质到底买到了什么"的诚实清算。</div>
-      <div class="btn-row">
-        <a class="btn ghost" href="https://github.com/DontyHe/LCCBWM" target="_blank">代码（仓库暂私有）</a>
-      </div>
-    </div>
-  </div>
+<h1>LCCBWM: Contractive Belief World Models — Prediction Stability Is Not Decision Fidelity</h1>
+<p class="subtitle">收缩式信念世界模型：长程预测稳定性与决策效用的实证分离</p>
+<p class="authors">贺斌 与 合作者</p>
+<p class="affil">¹ 中国科学院大学 人工智能学院　² 中国科学院自动化所（研究实习）</p>
+<div class="icons">
+  <span class="badge">多种子预注册研究（2026.06–07）</span>
+  <span class="badge">369 项结果 artifact，全部 stop-for-human-decision</span>
+  <span class="badge">分析论文规划中</span>
+  <span class="badge">代码：暂私有</span>
 </div>
 
-<div class="content">
-
-<div class="stat-row">
-  <div class="stat"><div class="num green">−36.8%</div><div class="lab">rollout 误差增速 log-slope<br>（n=9 seeds，power ≥0.98）</div></div>
-  <div class="stat"><div class="num green">0.801 → 0.275</div><div class="lab">h=17–32 长程误差<br>（无收缩 → 最强收缩）</div></div>
-  <div class="stat"><div class="num violet">9 seeds</div><div class="lab">跨收缩等级 L0–L3<br>dose–response 单调</div></div>
-  <div class="stat"><div class="num red">0 增益</div><div class="lab">动作选择 / value ordering<br>OOD 全部为零或负</div></div>
-</div>
-
-<h2 class="psec">研究问题</h2>
-<p>
-长程 world-model rollout 的退化来自逐步 transition 误差的复合。如果学到的 transition 算子在 latent space 里是
-<b>contractive</b> 的（Lipschitz 常数 &lt; 1），rollout 误差的增速就被可证明地压低。
-我要回答的问题：这个保证能不能转化为 <i>policy</i> 或 <i>monitor</i> 用得上的东西？
-</p>
-
-<figure class="arch">
-  <img src="../assets/img/arch_lccbwm.png" alt="LCCBWM 架构图">
-  <figcaption>架构 —— V-JEPA 2 encoder 产生 latent belief，contractive transition（Lipschitz &lt; 1）在动作条件下向前 rollout；保真度读数显著为正，控制读数为负。</figcaption>
+<figure>
+  <img src="../assets/figures/lccbwm_overview.png" alt="Teaser">
+  <figcaption><b>保真度与决策效用的分离。</b>（A）对转移施加收缩约束能稳定降低长程 rollout 误差的对数增长率（三个训练种子，平均 −36.8%）。（B）决策子空间的收缩（A3）在全部三个种子上反转基于价值的策略排序（终端价值项 Spearman ρ = −1.0 / −0.94 / −1.0，判别 spread 均过 2% 门），而同基座无收缩对照（A1b）仅一个种子具备判别力。（C）误差增速随收缩系数 α 单调下降（3/3 种子）。</figcaption>
 </figure>
 
-<h2 class="psec">架构</h2>
-<p>
-建立在 <b>V-JEPA 2</b> latent 上的 belief-state world model：视觉编码器产生 latent belief，收缩正则化的
-transition 算子在动作条件下把 belief 向前推，policy 与监控头读取 rollout 出的 belief。语言条件走 policy 分支。
-在 CALVIN（D→D）与 LIBERO 上按收缩强度 L0–L3 训练评测，并对收缩系数做 dose–response 序列。
-</p>
+<p class="lead">长程世界模型的 rollout 退化来自转移误差的逐步复合；在潜空间中令转移算子收缩（增益 ≤ α）可以有界地压低误差增速。我们在 V-JEPA 2 特征空间构建带收缩转移与 Kalman 式观测校正的信念世界模型，以预注册的多种子实验回答一个更根本的问题：<b>这一稳定性是否转化为策略与评估器可用的东西</b>。答案是分离的：收缩使长程误差对数增长率降低 36.8%（三种子），语义选择性收缩在九个种子的非劣性与优效性联合检验中正式优于全局收缩，并推广到 LIBERO；但决策子空间的收缩在三个种子上稳健地反转基于价值的策略排序，分布外退化与语言条件的正交探针读数为零。我们将其定位为模型强化学习中目标错配（objective mismatch）在收缩式世界模型上的一个干净实例。</p>
 
-<h2 class="psec">实验方法</h2>
-<p>
-两组读数。<b>Fidelity 组</b>：多步 rollout 误差相对 ground-truth 未来 latent 的增长曲线，按收缩等级、
-9 个训练 seeds 测量。<b>效用组</b>：rollout 出的 belief 能否支撑动作选择（匹配噪声下的候选重排）、
-decision-relevant 子空间里的 value ordering、以及分布外偏移下的 graceful degradation。
-</p>
+<h2>决策：价值排序反转（E14）</h2>
+<figure>
+  <img src="../assets/figures/lccbwm_e14_ladder.png" alt="E14 ladder">
+  <figcaption><b>六个质量等级上的价值排序。</b>被评估对象为 π0.5 在 LIBERO-Spatial 上按动作噪声阶梯生成的六个策略（真实成功率 0.850 → 0.033）；纵轴为各臂的终端价值项预测分数（臂内 min–max 归一化）。决策子空间收缩（A3）的预测分数随真实成功率上升而下降，三个种子一致（ρ = −1.00 / −0.94 / −1.00）；同基座无收缩对照（A1b）仅 seed 42 具备判别力，seed 43 / 44 的分数跨度低于 2% 判别门。</figcaption>
+</figure>
+<p>诚实口径是双重的：决策子空间收缩稳健地产生反转，且该价值 bootstrap 评估载体本身种子不稳。该子线不主张任何任务成功率与下游控制效用。E19 曾在单种子上得到 A3 的"正向排序"（ρ = +1.0）；以 blind 种子 43 / 44 复现时，判别 spread 0.43 / 0.98% 低于门、AUROC ≈ 0.48，判 kill_noise——判别 spread 门在放行（E14）与否决（E20）两侧均工作。</p>
 
-<h2 class="psec">实验结论</h2>
-<table class="results">
-  <tr><th>读数</th><th>结论</th></tr>
-  <tr><td>误差增速（保真度）</td><td>收缩使 rollout 误差 log-slope <b>−36.8%</b>（n=9 seeds，power ≥0.98）；dose–response 单调。</td></tr>
-  <tr><td>长程误差</td><td>h=17–32 的 rollout 误差：<b>0.801</b>（无收缩）→ <b>0.275</b>（最强收缩）。</td></tr>
-  <tr><td>动作选择</td><td>world model 对 VLA 候选重排<b>无增益</b>（73.9% vs 随机重排 77.6%——差距来自候选噪声而非预见力）。</td></tr>
-  <tr><td>Value ordering</td><td>收缩在 decision-relevant latent 子空间里<b>反转</b> value 排序——稳定保真度的性质恰恰扭曲了控制相关结构。</td></tr>
-  <tr><td>分布外</td><td>无 graceful degradation：各 regime 的 OOD 读数统计上为零。</td></tr>
-</table>
+<h2>方法</h2>
+<p><b>信念动力学。</b>转移步 b̂ = T(b, a) 学习动作条件潜动力学；校正步 b = b̂ + g<sub>K</sub> · Observer(b̂, o, ℓ) 以学习型 Kalman 增益做一次观测校正；核心干预是在转移误差动力学上施加收缩约束。全局收缩（L1）先过机制闸，再做语义子空间选择性收缩（L3-v2）以区分"压平一切"与"只压无关方向"。</p>
+<p><b>收缩等级与训练。</b>CALVIN 与 LIBERO 上按 L0（无收缩）、L1（全局，α ∈ {0.99, 0.95, 0.90, 0.85}）、L3-v2（语义选择性）训练，最多九个训练种子。</p>
+<p><b>预注册统计协议。</b>每步实验有 PREREG 与冻结 commit；两层 bootstrap（种子内 1,000 次 + 种子聚类）；联合假设检验（IUT）与 TOST 非劣性；判别 spread 门（2%）防止 Spearman 在近平局上放大噪声；全部结果 artifact 带 stop-for-human-decision 与 not_declared 字段，无一事后改判。</p>
 
-<h2 class="psec">一句话结论</h2>
-<p>
-保证完全按证明的那样生效——然后停在那里。收缩改善长程保真度，但不迁移到动作选择、value 估计或 OOD 鲁棒性。
-我把它读作 <b>objective-mismatch</b>：表征所保证的与策略所需要的不是同一种货币，论文画出了兑换失败的位置。
-</p>
+<h2>实验</h2>
+<h3>保真度：收缩降低误差增速</h3>
+<p>语义选择性收缩在九种子 IUT 三检验中正式优于全局收缩（T1 均值 −0.0383，单侧上界 −0.0305 &lt; −δ₁；T2 非劣；T3 优效，下界 +0.0583 &gt; δ₃；功效 0.98–1.0），是全项目唯一 formal 级正向差异。belief 状态探针 R² 非劣（l1 − l0 = −0.0367，种子聚类 CI 全在 −0.05 内侧）；超设计地平线 h17–32 的任务相关保真 L0 0.801 → L1 0.613 → L3 0.275（九种子）；机制方向在 LIBERO 复现（三种子，配对降幅 0.045，CI [0.024, 0.058]）；收缩强度–响应单调（三种子）。设计地平线上收缩优于谱范数基线（三种子）；在 CALVIN 上 SimNorm 与 LayerNorm 的 log-slope 低于收缩，"打败基线"只对谱范数成立。</p>
 
-<h2 class="psec">Rollout</h2>
-<div class="video-grid three">
-  <div class="vid">
-    <video src="../assets/videos/lccbwm_rollout_1.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">LIBERO-Spatial · 视觉干扰下的抓放 rollout</div>
-  </div>
-  <div class="vid">
-    <video src="../assets/videos/lccbwm_rollout_2.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">LIBERO-Spatial · 桌面 pick-and-place</div>
-  </div>
-  <div class="vid">
-    <video src="../assets/videos/lccbwm_rollout_3.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">LIBERO-Spatial · 抽屉取物</div>
-  </div>
+<h3>正交探针</h3>
+<p>动作分布外、观测分布外（CALVIN、LIBERO）的优雅退化读数为零或不复现；语言条件的因果影响为机器零（Δ = 1.5e-7，语言盲对照恰为 0），"语言条件化"不作为已行使的能力主张。</p>
+
+<h2>结论</h2>
+<p>收缩改善长程保真度，但不迁移到动作选择、价值排序或分布外鲁棒性；表征所保证的与策略所需要的不是同一种货币。该线于 2026 年 7 月收口为 objective-mismatch 证据账本，后继方向为把收缩通道用作误差预算而非预测机器。</p>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
 </div>
-
-<div class="pager">
-  <a href="lejepa.html"><div class="dir">← 上一项</div><div class="t">LeWM × JEPA-DiT VLA</div></a>
-  <a class="next" href="pwp3d.html"><div class="dir">下一项 →</div><div class="t">PWP-3D — 点云作为推断</div></a>
-</div>
-
-</div>
-
-<footer>
-  <div class="content">
-    <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html#projects">返回项目列表</a></div>
-  </div>
-</footer>
-
 </body>
 </html>

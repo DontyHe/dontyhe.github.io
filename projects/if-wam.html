@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IF-WAM — 贺斌</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
+
+<h1>IF-WAM: Diagnosing and Repairing Instruction Grounding in Video World-Action Models with Execution-Verified Counterfactual Branches</h1>
+<p class="subtitle">视频世界-动作模型的指令接地：从数据捷径诊断到反事实分支修复（在研）</p>
+<p class="authors">贺斌 与 合作者</p>
+<p class="affil">¹ 中国科学院大学 人工智能学院　² 中国科学院自动化所（研究实习）</p>
+<div class="icons">
+  <span class="badge">在研</span>
+  <span class="badge">评测协议冻结（sha 登记）</span>
+  <span class="badge">结果 JSON 与分析记录</span>
+  <span class="badge">代码：暂私有</span>
+</div>
+
+<figure>
+  <img src="../assets/figures/ifwam_ladder.png" alt="Teaser">
+  <figcaption><b>反事实数据修复指令接地。</b>四层泛化阶梯上的反事实指令首触正确率（每层每臂 480 个配对回合，误差棒为 Wilson 95% 区间）。同初态、执行验证成功的反事实分支数据将训练名词上的正确率从 16–24% 提升到 87–94%；在此之上语言条件化的未来视频监督带来额外的边际增益。留出名词层（L-IV）的绝对水平仅 21–28%，表明接地目前是逐名词习得的。</figcaption>
+</figure>
+
+<p class="lead">在 LIBERO 四套件平均成功率超过 96% 的视频世界-动作模型（WAM）上，保持场景不变、仅将指令中的目标替换为另一可见物体时，对新目标的成功率为 0.0%–11.5%。我们对训练数据而非模型架构做审计，发现根因是<b>基座学到的是（场景，名词）到槽位的查表</b>——训练分布中指令是场景的函数，接地从未被要求。修复是数据侧的：在同一仿真状态下为每个候选物体合成经执行验证成功的分支，构成只有指令不同的反事实数据，并随机化物体布局。该配方将训练名词的反事实首触正确率从 16–24% 提升至 87–94%；在此之上叠加语言条件化的未来视频监督，在两个独立训练种子上分别带来 +4.93 与 +2.78 个百分点的额外增益。原始布局上的语言控制实验进一步区分了"语言敏感"与"语言接地"：基座换名词后原任务成功率从 100% 降至 54%，但只有 10% 把新指定的物体放入篮中。</p>
+
+<h2>反事实分支数据</h2>
+<div class="carousel">
+  <div><video src="../assets/videos/ifwam/pair_choc_vs_bbq.mp4" autoplay muted loop playsinline></video><div class="cap">同初态 · 指令 chocolate pudding ↔ bbq sauce</div></div>
+  <div><video src="../assets/videos/ifwam/pair_butter_vs_choc.mp4" autoplay muted loop playsinline></video><div class="cap">同初态 · 指令 butter ↔ chocolate pudding</div></div>
+  <div><video src="../assets/videos/ifwam/pair_choc_vs_alphabet.mp4" autoplay muted loop playsinline></video><div class="cap">同初态 · 指令 chocolate pudding ↔ alphabet soup</div></div>
+  <div><video src="../assets/videos/ifwam/pair_salad_vs_choc.mp4" autoplay muted loop playsinline></video><div class="cap">同初态 · 指令 salad dressing ↔ chocolate pudding</div></div>
+  <div><video src="../assets/videos/ifwam/branch_alphabet.mp4" autoplay muted loop playsinline></video><div class="cap">单分支 · alphabet soup</div></div>
+  <div><video src="../assets/videos/ifwam/branch_butter.mp4" autoplay muted loop playsinline></video><div class="cap">单分支 · butter</div></div>
+</div>
+<p class="note" style="margin-top:12px">以上为反事实分支数据的执行验证示例：同一初始状态、不同指令、两条经环境谓词验证成功的轨迹。微调模型的同初态换名词对照 rollout（基座抓取原目标 vs 修复模型抓取被指目标）待补渲染。</p>
+
+<h2>方法</h2>
+<figure>
+  <img src="../assets/figures/placeholder_ifwam_datapipe.png" alt="Pipeline">
+  <figcaption><b>图 1　数据构造与评测协议。</b>1,000 个仿真状态 × 6 个候选物体 → 脚本控制器采集 → 环境谓词验证 → 5,558 条成功分支（训练消费 4,199 条）→ 布局置换与槽位抖动 → 配对训练行（同初态、仅指令不同）与普通示范行混合。（示意图待补）</figcaption>
+</figure>
+<p><b>模型与训练配方。</b>以 Fast-WAM 为底座——视频专家与动作专家的 Mixture-of-Transformers 结构，输入两路相机拼接的 224×448 图像、8 维本体与文本。比较三种配方：基座（未微调）；动作监督（AO，在反事实分支上只施加动作损失，保留普通示范的视频共训）；未来监督（full，在 AO 之上叠加反事实分支窗口的语言条件化视频损失、对比项与接地头）。</p>
+<p><b>评测协议。</b>四层泛化阶梯——L-I 训练内（场景，名词，槽位）组合、L-II 构造期剔除的组合、L-III 新的整体布局置换、L-IV 反事实目标角色留出的名词；每层 12 个场景-名词组合 × 40 回合，三臂共享初始态构成配对。主指标为首次逼近：末端首次进入指令目标 5 cm 范围的物体是否为指令所指；统计为精确 McNemar 与条件优势比，并按种子分层。</p>
+<p><b>原始布局语言轴。</b>在官方 LIBERO 原始布局上施加六种指令条件——正常、空指令、不在场名词、场景内换名词、同义改写、词序打乱——每格 100 回合；对换名词条件额外报告照做率 D：被重新指名的物体被放入篮中的比例。该电池用于把"对指令敏感"与"按指令行动"分开测量。</p>
+
+<h2>实验</h2>
+<h3>反事实数据修复接地</h3>
+<p>训练名词上的提升约 70 个百分点，远超种子方差；修复在 25% 数据量下已饱和（AO 90.21% → 89.58%）。留出名词层（L-IV）的绝对水平仅为 21–28%：接地目前是逐名词习得的，而非可泛化的技能。</p>
+
+<h3>语言条件化未来监督的边际增益</h3>
+<figure>
+  <img src="../assets/figures/ifwam_dose.png" alt="Dose">
+  <figcaption><b>图 2　未来视频监督的边际增益。</b>动作监督臂与未来监督臂在 100%（两个训练种子）、25% 与 10% 数据量下的首触正确率；每一列的配对 McNemar p ≤ 9.3e-5。增益在动作监督臂水平较低时更大，与天花板效应一致。</figcaption>
+</figure>
+<table>
+  <tr><th>数据量 / 种子</th><th>AO</th><th>full</th><th>Δ</th><th>不一致对</th><th>条件 OR</th><th>p（精确 McNemar）</th></tr>
+  <tr><td>100% / seed 1</td><td>90.21%</td><td>95.14%</td><td>+4.93 pp</td><td>98 : 27</td><td>3.63 [2.35, 5.78]</td><td>1.2e-10</td></tr>
+  <tr><td>100% / seed 2</td><td>92.15%</td><td>94.93%</td><td>+2.78 pp</td><td>71 : 31</td><td>—</td><td>9.3e-5</td></tr>
+  <tr><td>25% / seed 1</td><td>89.58%</td><td>94.44%</td><td>+4.86 pp</td><td>96 : 26</td><td>—</td><td>1.3e-10</td></tr>
+  <tr><td>10% / seed 1</td><td>83.68%</td><td>89.72%</td><td>+6.04 pp</td><td>129 : 42</td><td>—</td><td>1.7e-11</td></tr>
+  <tr><td>L-IV 留出名词（100% / seed 1）</td><td>20.83%</td><td>27.71%</td><td>+6.9 pp</td><td>54 : 21</td><td>2.57 [1.53, 4.48]</td><td>1.9e-4</td></tr>
+</table>
+<p>两个训练种子方向一致；剩余失败由 141 降至 70（/1,440）。若以严格任务成功为终点，差值为 +3.47 pp（条件 OR 1.96），弱于首触主指标。标准 2,000 回合评测上，全剂量两臂较基线低 1.25 与 1.85 个百分点，25% 剂量的未来监督臂回到 95.95%。</p>
+
+<h3>基座读指令但不照做</h3>
+<figure>
+  <img src="../assets/figures/ifwam_langaxis.png" alt="Language axis">
+  <figcaption><b>图 3　原始布局语言轴。</b>左：三臂在六种指令条件下的任务成功率（每格 100 回合）。右：换名词条件下的照做率 D——被重新指名的物体被放入篮中的比例。</figcaption>
+</figure>
+<p>换名词后基座原任务成功率由 100% 降至 54%，说明指令信息进入模型；但 D 仅为 10%，首触仍为原目标者占 64–65%——错误的指令对基座是干扰信号而非控制信号。修复后 D 升至 73–77%，代价是对绕语改写更脆弱（full −9 pp，AO −13 pp）。预注册的 v1.1 总判定为 inconclusive（基座行为否定了稳定性对照假设），数据后修订的 v1.2 判定为 supported-with-paraphrase-cost，二者并报。</p>
+
+<h3>机制归因（方向性证据）</h3>
+<p>f0 消融臂保留配对对比项与接地头、仅去除分支轨迹窗口的视频共训，结果落回动作监督臂水平（90.83%），提示增益载体为分支窗口的视频共训；但 f0 与 full 另有三处同时不同（动作行构成、接地头覆盖），该结果只作为方向性证据。训练池内的方向性读数（预测未来落在指令所指物体一侧，0.9992）已降级为训练保真对照，不作为泛化证据。noText 通路归因实验因实现中的 detach 混淆降级；归因由推理期交叉换指令干预（动作专家文本通路行为惰性、脆性位于视觉侧）另行支撑，仍在复核中。</p>
+
+<h2>边界</h2>
+<p>全部结果基于 LIBERO-Object 单一骨干与单一基准；留出名词仍在各自原始示范中出现，不是零曝露的未见物体；改写脆性未解决；机制归因未闭合。</p>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
+</div>
+</body>
+</html>

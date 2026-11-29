@@ -3,119 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PWP-3D — 点云作为推断 — 贺斌</title>
-<link rel="stylesheet" href="../style.css">
+<title>SerialAct → PWP-3D — 贺斌</title>
+<link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
 
-<nav class="top">
-  <div class="wrap">
-    <a class="name" href="../index.html">贺斌<span>Bin He</span></a>
-    <ul>
-      <li><a href="../index.html#projects">项目</a></li>
-      <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
-    </ul>
-  </div>
-</nav>
-
-<div class="hero-band">
-  <div class="content">
-    <div class="page-head">
-      <span class="badge prep">Benchmark 与分析 撰写中</span>
-      <h1>PWP-3D：点云是推断，不是观测</h1>
-      <div class="tagline">深度图的证据在哪里进入 policy、投影丢掉了什么——这两件事决定了点云 policy 的全部价值。</div>
-      <div class="btn-row">
-        <a class="btn ghost" href="https://github.com/DontyHe/serialact" target="_blank">代码（仓库暂私有）</a>
-      </div>
-    </div>
-  </div>
+<h1>SerialAct → PWP-3D: Where Should a 3D VLA Consume Its Point Cloud, and Can It Use Depth Reliability?</h1>
+<p class="subtitle">三维视觉-语言-动作策略的点云消费结构与深度可靠度：注入位点、几何腐蚀与一个被因果分解确认的负结果（硕士学位论文）</p>
+<p class="authors">贺斌</p>
+<p class="affil">中国科学院大学 人工智能学院 · 硕士学位论文课题（中期答辩 2026-09）</p>
+<div class="icons">
+  <span class="badge aq">硕士学位论文</span>
+  <span class="badge">代码：暂私有</span>
 </div>
 
-<div class="content">
-
-<div class="stat-row">
-  <div class="stat"><div class="num green">+13.7pt</div><div class="lab">backbone 位点 vs expert 位点<br>p = 4.2e-6，3 seeds 同向</div></div>
-  <div class="stat"><div class="num">41.3% vs 25.3%</div><div class="lab">hard 几何偏移下<br>RGB vs 最佳点云臂</div></div>
-  <div class="stat"><div class="num red">−10.5pt</div><div class="lab">可靠性信号显式注入 DP3<br>所有注入臂 ≤ 0</div></div>
-  <div class="stat"><div class="num">4 × 3 × 3</div><div class="lab">四臂 × 3 seeds × 3 任务<br>受控矩阵（RoboTwin 2.0）</div></div>
+<div class="grid2">
+  <figure><img src="../assets/figures/pwp3d_injection_site.png" alt="Injection site"></figure>
+  <figure><img src="../assets/figures/pwp3d_rgb_vs_pc.png" alt="RGB vs point cloud"></figure>
 </div>
+<p class="note" style="margin-top:12px"><b>左：</b>点云 token 的两种注入位点——旁路编码器（expert）与 LLM 主干（backbone）。<b>右：</b>标准条件与几何腐蚀条件下 RGB 策略与最佳点云臂的成功率。注入位点的差异大于任何 token 化结构带来的差异；而在几何腐蚀下 RGB 策略追平甚至超过点云策略，这促使研究转向"深度可靠度是否能被策略利用"。</p>
 
-<h2 class="psec">研究问题</h2>
-<p>
-关于 VLA 的 3D 输入有两个问题。<b>（1）注入位点。</b>序列化点云 token 可以作为旁路 encoder 挂在 policy 上
-（expert 位点），也可以直接注入 LLM backbone。在 RoboTwin 2.0 上，位点一项的效应超过整个 tokenization 设计。
-<b>（2）深度可靠性。</b>深度传感器在非朗伯表面（玻璃、金属、黑色塑料）上的失效方式<i>在稠密 depth map
-里是可见的</i>——但 depth→point-cloud 构造在 policy 看到之前就把这份自诊断信号静默丢弃了。
-</p>
+<p class="lead">三维策略研究通常假设点云是比图像更可靠的观测。我们在 RoboTwin 2.0 上以预注册的受控实验检验这一假设，得到三个结论。第一，<b>点云 token 在何处进入策略比它们如何被结构化更重要</b>：backbone 位点相对 expert 位点的优势为 +13.7 个百分点（三种子，探索性），而预注册的乱序对照臂否证了"序列化顺序创造收益"的主假设。第二，<b>在几何腐蚀下 RGB 追平点云</b>（grab_roller hard：41.3% vs 25.3%）。第三，针对深度可靠度，两个杀伤测试在两周内闭合了问题：真实透明物体深度数据上，五个几何通道单独即可预测深度失效（AUROC 0.9966 [0.9957, 0.9977]），冻结的外观特征零增益——失效信号在稠密深度图中自我暴露，却被深度到点云的构造丢弃；但将该可靠度证据显式注入策略的因果分解（五种通道 × 两种子）在主条件下全部无正增益。</p>
 
-<figure class="arch">
-  <img src="../assets/img/arch_pwp3d.png" alt="PWP-3D 架构图">
-  <figcaption>架构 —— 上：主通路（depth sensor → 稠密 depth map → 点云构造 → PTv3 序列化 token → 两种注入位点）；下：可靠性信号在稠密图里可读（KT1b），却被投影丢弃，显式注入 DP3 policy 为负。</figcaption>
+<h2>Rollout</h2>
+<div class="videos">
+  <figure><video src="../assets/videos/pwp3d_clean.mp4" autoplay muted loop playsinline></video><figcaption>RoboTwin 2.0 · open_microwave · 标准条件（seed 0）</figcaption></figure>
+  <figure><video src="../assets/videos/pwp3d_hard.mp4" autoplay muted loop playsinline></video><figcaption>同任务、同环境种子 · 几何腐蚀条件（桌高偏移 + 杂乱）</figcaption></figure>
+  <figure><video src="../assets/videos/pwp3d_clickbell.mp4" autoplay muted loop playsinline></video><figcaption>click_bell · 光照偏移</figcaption></figure>
+  <figure><video src="../assets/videos/pwp3d_handover.mp4" autoplay muted loop playsinline></video><figcaption>handover_mic · 桌面高度偏移</figcaption></figure>
+</div>
+<p class="note" style="margin-top:12px">左上对为同一策略在同一初始态下标准与腐蚀条件的配对 rollout。腐蚀轴（桌高 ±3 cm、杂乱物稀释）为几何内容攻击，外观表征对其相对免疫。</p>
+
+<h2>方法</h2>
+<figure>
+  <img src="../assets/figures/pwp3d_architecture.png" alt="Architecture">
+  <figcaption><b>图 1　策略栈。</b>PTv3 / Sonata 序列化点云编码，前两级 stage 的 317–367 个 token 经保序合并至固定预算 256；Qwen2.5-0.5B 多模态序列；rectified-flow DiT 动作头（6 个 block，16 步 × 14 维动作块，8 步采样），另有离散自回归动作头。两种注入位点：expert（点云 token 仅作动作专家的交叉注意力键值）与 backbone（点云 token 进入 LLM 主干序列）。</figcaption>
 </figure>
+<p><b>受控实验制度。</b>四臂（serial / grouped / PTv3-grouped / shuffled）× 多种子，每格只改一个变量，参数量对齐至 0.98–1.00×，各臂共享环境种子构成配对 rollout；检验为精确 McNemar 与配对 bootstrap；先做功效分析再决定种子数（3 种子对 +4 pp 效应的功效仅 14.7%，据此校准后续实验）。预注册 v1 至 v4 以 tag 冻结，482 个检查点以 SHA256 追溯。</p>
+<p><b>剂量化深度退化与杀伤测试。</b>按标定过的严重度施加腐蚀，得到每条策略的剂量–反应曲线；可靠度研究以两个杀伤测试推进——KT1 检验"深度失效特征在稠密深度图中是否可从几何预测"，KT2′ 检验"把该证据显式注入策略是否有益"。</p>
 
-<h2 class="psec">实验方法</h2>
-<p>
-<b>四臂受控矩阵</b>（serial / grouped / PTv3-grouped / shuffled token × 3 seeds × 3 任务，RoboTwin 2.0）：
-每格只改一个变量、预算严格对齐、共享环境 seed 的配对 rollout，用 McNemar 与 paired-bootstrap 检验。
-<b>剂量化深度退化 benchmark</b>：按标定过的严重度施加腐蚀（对齐 RealSense 工作包络），得到每条 policy 的
-dose–response 曲线。<b>因果注入测试</b>：从稠密 depth map 导出可靠性证据，在匹配训练条件下显式注入 DP3
-policy，并与对照臂做分解。
-</p>
-
-<figure class="arch">
-  <img src="../assets/img/pwp3d_bench.png" alt="Benchmark 设计">
-  <figcaption>Benchmark 设计 —— 剂量化腐蚀轴与评测协议。</figcaption>
+<h2>实验</h2>
+<h3>注入位点与序列化假设</h3>
+<figure>
+  <img src="../assets/figures/pwp3d_injection.png" alt="Injection site effect">
+  <figcaption><b>图 2　backbone − expert 注入位点的配对成功率差</b>（三个训练种子与合并估计，合并 95% CI [+8.0, +19.3]，p = 4.2e-6）。结果限于开发任务集，属探索性。</figcaption>
 </figure>
+<p>预注册的乱序对照臂给出相反方向的证据：在 adjust_bottle 上乱序臂与序列化臂无差（31/23 对 26/21），在 grab_roller 上乱序臂反超（37.3% 对 20.3%）——序列化顺序既不可读也不因果；聚合结构（保序合并对 FPS 聚类）与编码器成分分别贡献约 13.5 与 8.0 个百分点。序列化在 backbone 位点上买到的主要是稳定性（种子间极差 5 pp 对分组臂 28 pp）。</p>
 
-<h2 class="psec">实验结论</h2>
-<table class="results">
-  <tr><th>问题</th><th>结论</th></tr>
-  <tr><td>注入位点</td><td>backbone 位点 vs expert 位点：<b>+13.7pt</b>（95% CI [+8.0, +19.3]，p=4.2e-6，3 seeds 同向）——整个项目最强的单条正结论。</td></tr>
-  <tr><td>Tokenization 结构</td><td>序列化主要买到<b>稳定性</b>：等均值下 seed 间极差 5pt（backbone-serial）vs 28pt（分组）。</td></tr>
-  <tr><td>几何腐蚀偏移</td><td>hard 几何偏移（桌高、clutter）下 RGB policy 达 <b>41.3%</b>、最佳点云臂 <b>25.3%</b>——外观表征对几何腐蚀更鲁棒，朴素点云注入反而输给 RGB。</td></tr>
-  <tr><td>可靠性信号</td><td>失效特征在<b>稠密 depth map</b> 里高度可读，但被 depth→point-cloud 投影破坏（KT1/KT1b 探针）。</td></tr>
-  <tr><td>显式注入</td><td>把可靠性证据显式注入 DP3 policy：<b>一致负效应</b>（−10.5pt STOP，所有注入臂 ≤0）——信号存在，但这种交给 policy 的方式有害。</td></tr>
-</table>
+<h3>KT1：失效信号在稠密深度图里</h3>
+<figure>
+  <img src="../assets/figures/pwp3d_kt1.png" alt="KT1">
+  <figcaption><b>图 3　深度失效预测（TransCG，30 场景，23 / 7 场景划分，5,084 / 1,585 帧）。</b>T0：五个几何通道（深度、梯度、平面拟合残差、法线–视线角、缺失比）；T1：T0 + 冻结 DINOv2 特征。</figcaption>
+</figure>
+<p>原假设"学习到的外观证据比几何特征多预测 ≥0.10 AUROC"被证伪（τ = 20 mm 处 Δ = −0.0016，玻璃子集 −0.0135）；预注册的替代分支精确命中。从开始验证到证伪不到 24 小时、不到 10 GPU 小时，省下原计划 3–4 周的仿真器建设。</p>
 
-<h2 class="psec">一句话结论</h2>
-<p>
-一份测量优先的贡献：注入位点 是点云价值的分水岭；深度可靠性证据在点云上游、且免费——但显式塞给标准 policy
-会适得其反。这条诚实的负结果给"让 policy 感知传感器可靠性"划掉了不改架构的做法。
-</p>
+<h3>KT2′：显式可靠度注入的因果分解</h3>
+<figure>
+  <img src="../assets/figures/pwp3d_kt2p_forest.png" alt="KT2 prime">
+  <figcaption><b>图 4　五种显式证据通道对无证据臂的配对成功率差</b>（目标物体退化条件）。在该骨干（50-demo DP3）与该协议下，任何显式证据通道在主条件下均无可检出的正增益；射线保留族另付出 7–16 个百分点的标准条件代价。</figcaption>
+</figure>
+<p>主条件把所有臂压到同一 10–21% 地板。负读数在混杂拆解后存活，是因果分解确认的负结果，而非停止判据的混杂假象。累计约 210–220 GPU 小时。</p>
 
-<h2 class="psec">Rollout（含同种子 clean / hard 对照）</h2>
-<div class="video-grid">
-  <div class="vid">
-    <video src="../assets/videos/pwp3d_clean.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">RoboTwin 2.0 · open_microwave · <b>clean</b>（seed 0）</div>
-  </div>
-  <div class="vid">
-    <video src="../assets/videos/pwp3d_hard.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">RoboTwin 2.0 · open_microwave · <b>hard</b>（同任务同 seed，几何腐蚀偏移）</div>
-  </div>
-  <div class="vid">
-    <video src="../assets/videos/pwp3d_clickbell.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">RoboTwin 2.0 · click_bell · 光照偏移</div>
-  </div>
-  <div class="vid">
-    <video src="../assets/videos/pwp3d_handover.mp4" autoplay muted loop playsinline></video>
-    <div class="cap">RoboTwin 2.0 · handover_mic · 桌面高度偏移</div>
-  </div>
+<h2>结论与边界</h2>
+<p>一份测量优先的贡献：注入位点是点云价值的分水岭；深度可靠度证据在点云上游且免费可得，但显式交给标准策略会适得其反。边界：单骨干、单仿真基准、TransCG 单数据集（7 个验证场景）。</p>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
 </div>
-
-<div class="pager">
-  <a href="lccbwm.html"><div class="dir">← 上一项</div><div class="t">LCCBWM — Contractive Belief World Model</div></a>
-  <a class="next" href="vla-jepa.html"><div class="dir">下一项 →</div><div class="t">VLA-JEPA — Imagination-Augmented VLA</div></a>
-</div>
-
-</div>
-
-<footer>
-  <div class="content">
-    <div>© 2026 贺斌 Bin He</div>
-    <div><a href="../index.html#projects">返回项目列表</a></div>
-  </div>
-</footer>
-
 </body>
 </html>

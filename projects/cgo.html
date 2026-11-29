@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CGO — 贺斌</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
+
+<h1>CGO: A Counterfactual Testbed for Action Dependence in Robot World Models</h1>
+<p class="subtitle">机器人世界模型动作依赖的同状态多动作反事实诊断平台（在研）</p>
+<p class="authors">贺斌 与 合作者</p>
+<p class="affil">中国科学院自动化所（研究实习）· 2026.10–</p>
+<div class="icons">
+  <span class="badge">在研</span>
+  <span class="badge">60 份 readout JSON</span>
+  <span class="badge">代码：暂私有</span>
+</div>
+
+<figure>
+  <img src="../assets/figures/placeholder_cgo_pipeline.png" alt="Pipeline">
+  <figcaption><b>管线。</b>示范轨迹 → 状态锚点 → 每锚点 32 个动作候选 → 250 步显式执行 → 8 帧精确掩码 → ego / env 分离读出。（示意图待补；"同一状态 × 多个动作"蒙太奇将从 15,360 帧渲染中选取）</figcaption>
+</figure>
+
+<p class="lead">示范数据中动作与状态高度相关，世界模型即便预测准确也可能未学到"替换动作后环境如何响应"。CGO 在相同状态上施加多个动作，分离机器人自身运动与环境物体响应，并以三维几何与机器人运动学为不同动作生成接触边界标签。我们构建了一个可复核的反事实执行与评测管线：在 RoboTwin / SAPIEN 上对 10 条轨迹的 60 个状态锚点各执行 32 个动作候选，共 1,920 个候选、48 万候选物理步；源轨迹复现 60/60、独立进程重复复核 300/300 通过。主模型读数处于仪器分辨力不足的在研阶段，本页只报告平台与可复核性，不报告科学结论。</p>
+
+<h2>方法</h2>
+<p><b>执行。</b>250 步显式控制派发、90 步 hold、驱动目标与实际状态分别记录、执行前后时钟与状态检查。</p>
+<p><b>几何标签。</b>URDF 正运动学、阻尼最小二乘逆运动学、碰撞网格变换、凸包扫描与 SAT 接触近似；F4 16×14 提案到 250 步控制包的编译器已实现。接触标签为几何近似，PhysX parity 尚未计算。</p>
+<p><b>读出。</b>DINO-WM 与 V-JEPA 2-AC 适配器、校准集与测试集隔离、ego / env 距离与匹配三元组、AUC、回合层 bootstrap、BCa 区间。</p>
+
+<h2>平台规模与可复核性</h2>
+<table>
+  <tr><th>项目</th><th>规模</th></tr>
+  <tr><td>状态锚点</td><td>60（10 条 shake_bottle 轨迹 × 6 个锚点）</td></tr>
+  <tr><td>动作候选</td><td>1,920（每锚点 32 个）</td></tr>
+  <tr><td>候选物理步</td><td>480,000（每候选 250 步）</td></tr>
+  <tr><td>精确掩码帧</td><td>15,360（每候选 8 帧，无物理步推进渲染）</td></tr>
+  <tr><td>源轨迹复现</td><td>60 / 60（核对观察者状态与接触多重集）</td></tr>
+  <tr><td>独立 fresh-process 重复复核</td><td>300 / 300</td></tr>
+  <tr><td>几何 CPU 资产</td><td>360 候选：220 接受 / 140 拒绝；接触标签 199 / 220</td></tr>
+</table>
+
+<h2>状态</h2>
+<p>下一步为几何标签的物理一致性验证与多任务扩展；此前不主张"环境通道塌缩"或任何闭环收益。</p>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
+</div>
+</body>
+</html>

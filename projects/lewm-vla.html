@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeWM-VLA — 贺斌</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="page">
+<div class="back">← <a href="../index.html">返回主页</a></div>
+
+<h1>LeWM-VLA: An End-to-End VLA with Action-Conditioned Imagination in V-JEPA 2 Feature Space — A Controlled Negative Result</h1>
+<p class="subtitle">基于 V-JEPA 2 表征与动作条件想象模块的端到端 VLA：受控负结果与机制诊断</p>
+<p class="authors">贺斌</p>
+<p class="affil">中国科学院大学 人工智能学院 · 中国科学院自动化所（研究实习）· 2026.04–07</p>
+<div class="icons">
+  <span class="badge">受控负结果 + 机制诊断</span>
+  <span class="badge">训练与闭环评测基建</span>
+  <span class="badge">代码：暂私有</span>
+</div>
+
+<figure>
+  <img src="../assets/figures/lewm_architecture.svg" alt="Architecture">
+  <figcaption><b>架构。</b>冻结 V-JEPA 2 ViT-L 多层特征与 T5 语言编码进入四流 MMDiT 整流流动作专家；DiT 内部的动作条件想象模块预测候选动作下的未来 V-JEPA 特征。预注册的配对对照表明四流耦合相对朴素拼接基线无可分辨增益，动作翻转探针表明想象通路的输出对动作输入不敏感。</figcaption>
+</figure>
+
+<p class="lead">我们完整实现并训练了一个以冻结 V-JEPA 2 为视觉表征、带动作条件未来特征想象模块的端到端 VLA：DROID 预训练 8 万步，LIBERO 与 CALVIN 微调并闭环评测。闭环结果显著低于同环境参照（LIBERO-Spatial 约 24%，OpenVLA-OFT 92.8%）。我们不把这一差距归因于训练不足或架构容量，而是用两个受控诊断定位其来源：三种子 600 回合的预注册配对对照显示四流 MMDiT 相对 concat 基线无可分辨差异（24.3% 对 24.5%），排除架构因素；动作翻转探针显示翻转动作输入仅使预测的未来特征变化不到 0.4%，而持久性基线（复制当前帧）在池化指标上优于世界模型——<b>想象模块学到的是"平均的未来"，而非"这个动作导致的未来"</b>。该负结果设定了后续工作的议程：评测数字能否被信任，以及训练数据能否强制模型依赖动作与指令。</p>
+
+<h2>训练演示数据</h2>
+<div class="videos">
+  <figure><video src="../assets/videos/lejepa_pickplace_demo.mp4" autoplay muted loop playsinline></video><figcaption>robosuite PickPlace · 训练演示</figcaption></figure>
+  <figure><video src="../assets/videos/lejepa_lift_demo.mp4" autoplay muted loop playsinline></video><figcaption>robosuite Lift · 训练演示</figcaption></figure>
+</div>
+<p class="note" style="margin-top:12px">以上为训练演示数据；策略闭环成功率约 24%，不作展示。</p>
+
+<h2>方法</h2>
+<p>视觉：冻结 V-JEPA 2 ViT-L，取第 5 / 11 / 17 / 23 层特征；语言：T5 编码器；动作专家：四流 MMDiT、整流流、AdaLN 条件化，生成 16 × 14 动作块；想象模块：DiT 内预测候选动作条件下的未来 V-JEPA 特征，以 SIGReg 式方差正则稳定训练，推理时 surprise 门控 ODE 采样。DROID 预训练至 80k 步：流匹配损失 0.119 → 0.084，世界模型损失 0.167 → 0.137，留出片段上预测与真实未来余弦 0.997。评测：LIBERO-Spatial 每设置 100 回合，L-CALVIN 1000 链长评测；OpenVLA-OFT 与 π0.5 在同一 harness 内评测作为参照。</p>
+
+<h2>实验</h2>
+<h3>闭环水平与参照</h3>
+<table>
+  <tr><th>策略</th><th>基准</th><th>成功率</th></tr>
+  <tr><td>LeWM-VLA</td><td>LIBERO-Spatial</td><td>≈ 24%</td></tr>
+  <tr><td>OpenVLA-OFT（同 harness）</td><td>LIBERO-Spatial（500 回合）</td><td>92.8%</td></tr>
+  <tr><td>π0.5（同 harness）</td><td>LIBERO-Plus 七维（760 配对回合）</td><td>93.7%</td></tr>
+</table>
+
+<h3>架构因素排除</h3>
+<figure>
+  <img src="../assets/figures/lewm_paired.png" alt="Paired control">
+  <figcaption><b>预注册配对对照。</b>三个训练种子、600 个配对回合上四流 MMDiT 相对 concat 基线无可分辨差异（24.3% 对 24.5%）。</figcaption>
+</figure>
+
+<h3>动作条件性探针</h3>
+<figure>
+  <img src="../assets/img/lejepa_loss.png" alt="Training curves">
+  <figcaption><b>训练曲线。</b>预训练健康：流匹配与世界模型损失稳定收敛，留出片段上预测未来与真实未来余弦 0.997；但持久性基线（复制当前帧）在池化指标上更优（0.9999），翻转动作仅使预测特征变化不到 0.4%。</figcaption>
+</figure>
+
+<h3>长程与下游</h3>
+<p>L-CALVIN 平均链长 0.019；LIBERO-Plus 上以世界模型做候选重排 73.9%，低于随机重排的 77.6%——差距来自候选噪声而非预见力。</p>
+
+<h3>第一代原型与基建</h3>
+<p>更早的 VLA-JEPA 原型（视觉与语言编码器为形状验证用占位实现）建立了 DeepSpeed 流匹配训练循环、LIBERO 与 robosuite 闭环评测与逐回合视频日志、确定性检查点与 replay 工具；第二代 LeWM-VLA 的训练与评测由该栈承载。</p>
+
+<h2>结论</h2>
+<p>模块失败不是因为欠训练或架构受限，而是因为目标函数中没有任何项迫使"预测的未来"依赖"这个动作"。</p>
+
+<div class="footer">© 2026 贺斌 Bin He · <a href="../index.html">主页</a></div>
+</div>
+</body>
+</html>
