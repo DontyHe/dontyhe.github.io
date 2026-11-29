@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VLA-JEPA — Imagination-Augmented VLA — Bin He</title>
+<title>VLA-JEPA — Imagination-Augmented VLA — 贺斌</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
     <ul>
-      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
     </ul>
   </div>
@@ -20,60 +20,61 @@
 
 <div class="wrap">
 <div class="page-head">
-  <span class="badge arch">Architecture & infrastructure (first generation)</span>
-  <h1>VLA-JEPA: Imagination-Augmented<br>Denoising Vision-Language-Action Model</h1>
-  <div class="tagline">A V-JEPA 2.1 vision encoder fused with a flow-matching DiT action policy — with the future-feature imagination loop living inside the denoiser.</div>
+  <span class="badge arch">第一代架构与全栈基建</span>
+  <h1>VLA-JEPA：Imagination-Augmented<br>Denoising Vision-Language-Action 模型</h1>
+  <div class="tagline">V-JEPA 2.1 视觉编码 + flow-matching DiT 动作策略——未来特征想象回路直接内嵌在 denoiser 里。</div>
   <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/vla-jepa" target="_blank">Code (repo currently private)</a>
+    <a class="btn ghost" href="https://github.com/DontyHe/vla-jepa" target="_blank">代码（仓库暂私有）</a>
   </div>
 </div>
 
 <section>
-  <h2 class="sec">Idea</h2>
+  <h2 class="sec">研究问题</h2>
   <p>
-  If a policy can <i>imagine</i> the consequences of its actions before committing to them, action generation becomes
-  selection among imagined futures. VLA-JEPA couples the action expert and a future-feature predictor inside one
-  denoising process, so that imagining and acting are trained jointly rather than bolted together post hoc.
-  </p>
-
-  <h2 class="sec">Architecture</h2>
-  <p>
-  <b>Vision:</b> V-JEPA 2.1 ViT encoder producing latent patch features.
-  <b>Language:</b> frozen T5 sentence embeddings.
-  <b>Action expert:</b> DiT backbone with conditional flow matching, generating 16×14 action chunks.
-  Three coupling mechanisms: <b>(i)</b> an in-DiT imagination loop — the same transformer iteratively refines action
-  noise and predicted future features; <b>(ii)</b> deep hierarchical injection — features from multiple encoder depths
-  enter different DiT blocks rather than a single fused prefix; <b>(iii)</b> a world-model consistency loss tying
-  imagined futures to encoder targets. Family of Small / Base / Large models (~60M / 150M / 350M parameters),
-  Euler ODE sampler, 6-DOF action head with per-dimension normalization.
+  如果 policy 在承诺动作之前能<i>想象</i>动作的后果，动作生成就变成了在想象出的未来之间做选择。
+  VLA-JEPA 把动作专家与未来特征预测器放进同一个 denoising 过程，让"想象"与"行动"联合训练，
+  而不是事后外挂。
   </p>
 
   <figure class="arch">
-    <img src="../assets/img/vla_jepa_arch.png" alt="VLA-JEPA architecture flowchart">
-    <figcaption>Architecture flowchart — vision / language encoders, DiT denoiser with imagination loop, action decoding.</figcaption>
+    <img src="../assets/img/arch_vlajepa.png" alt="VLA-JEPA 架构图">
+    <figcaption>架构 —— (i) 内嵌 DiT 的 imagination loop；(ii) 视觉特征分层注入不同 DiT block；(iii) world-model consistency loss 把想象未来拴在 encoder 目标上。</figcaption>
   </figure>
 
-  <h2 class="sec">Infrastructure</h2>
+  <h2 class="sec">架构</h2>
   <p>
-  Complete training and evaluation stack built from scratch: flow-matching training loop with DeepSpeed, LIBERO and
-  robosuite closed-loop evaluation with per-episode video logging, and deterministic checkpoint/replay tooling.
-  This stack carried the entire JEPA-VLA line — its successor generation (<a href="lejepa.html">LeWM × JEPA-DiT</a>)
-  was trained and evaluated on it.
+  <b>视觉：</b>V-JEPA 2.1 ViT encoder，输出 latent patch 特征。<b>语言：</b>冻结 T5 句向量。<b>动作专家：</b>
+  条件 flow-matching 的 DiT backbone，生成 16×14 动作块。三个耦合机制：<b>(i)</b> in-DiT imagination
+  loop——同一个 transformer 迭代精炼动作噪声与预测的未来特征；<b>(ii)</b> 分层特征注入——encoder 多个深度的
+  特征分别进入不同 DiT block，而非单点拼接；<b>(iii)</b> world-model consistency loss 把想象未来对齐到
+  encoder 目标。Small / Base / Large 三档（约 60M / 150M / 350M 参数），Euler ODE 采样，带逐维归一化的
+  6-DOF 动作头。
   </p>
 
-  <h2 class="sec">Status</h2>
+  <figure class="arch">
+    <img src="../assets/img/vla_jepa_arch.png" alt="VLA-JEPA 模块细节图">
+    <figcaption>模块细节 —— 视觉/语言编码器、带 imagination loop 的 DiT denoiser、动作解码。</figcaption>
+  </figure>
+
+  <h2 class="sec">基建</h2>
   <p>
-  Architecture and infrastructure complete and validated; the scientific program (does imagination help action
-  generation, and when?) was carried out in the second generation, which reports the full experimental results —
-  see <a href="lejepa.html">LeWM × JEPA-DiT VLA</a>.
+  从零搭起的完整训练评测栈：DeepSpeed flow-matching 训练循环、LIBERO 与 robosuite 闭环评测（逐回合视频日志）、
+  确定性 checkpoint 与 replay 工具。整条 JEPA-VLA 线都跑在这套栈上——第二代
+  （<a href="lejepa.html">LeWM × JEPA-DiT VLA</a>）的训练与评测即由它承载。
+  </p>
+
+  <h2 class="sec">定位</h2>
+  <p>
+  架构与基建完整落地；"imagination 是否帮助动作生成、何时帮助"这一科学问题由第二代接棒并给出完整实验结论，
+  见 <a href="lejepa.html">LeWM × JEPA-DiT VLA</a>。
   </p>
 </section>
 </div>
 
 <footer>
   <div class="wrap">
-    <div>© 2026 Bin He</div>
-    <div><a href="../index.html">← All projects</a></div>
+    <div>© 2026 贺斌 Bin He</div>
+    <div><a href="../index.html">← 返回项目列表</a></div>
   </div>
 </footer>
 

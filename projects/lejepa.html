@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeWM × JEPA-DiT VLA — Bin He</title>
+<title>LeWM × JEPA-DiT VLA — 贺斌</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
     <ul>
-      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
     </ul>
   </div>
@@ -20,74 +20,72 @@
 
 <div class="wrap">
 <div class="page-head">
-  <span class="badge neg">Negative result + mechanistic diagnosis</span>
-  <h1>LeWM × JEPA-DiT VLA:<br>What an Action-Blind Imagination Module Really Learns</h1>
-  <div class="tagline">An end-to-end VLA on a frozen V-JEPA 2 backbone, trained to convergence — and a controlled autopsy of why the imagination pathway didn't help.</div>
+  <span class="badge neg">负结果 + 机制诊断</span>
+  <h1>LeWM × JEPA-DiT VLA：<br>一个 action-blind imagination 模块到底学到了什么</h1>
+  <div class="tagline">冻结 V-JEPA 2 backbone 上的端到端 VLA，训练到收敛——再对"imagination 通路为什么没用"做一次受控解剖。</div>
   <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/le-jepa" target="_blank">Code (repo currently private)</a>
+    <a class="btn ghost" href="https://github.com/DontyHe/le-jepa" target="_blank">代码（仓库暂私有）</a>
   </div>
 </div>
 
 <section>
-  <h2 class="sec">Idea</h2>
+  <h2 class="sec">研究问题</h2>
   <p>
-  Build the imagination-augmented VLA properly — frozen V-JEPA 2 vision, T5 language, a rectified-flow MMDiT action
-  expert with an action-conditioned future-feature imagination module — then ask the question most positive papers
-  skip: <b>if it fails, which part failed, and can I prove it?</b>
-  </p>
-
-  <h2 class="sec">Architecture</h2>
-  <p>
-  <b>Vision:</b> frozen V-JEPA 2 ViT-L, features from layers 5/11/17/23. <b>Language:</b> T5 encoder.
-  <b>Action expert:</b> four-stream MMDiT with rectified flow over 16×14 action chunks, AdaLN conditioning.
-  <b>Imagination:</b> a module inside the DiT predicting future V-JEPA features conditioned on candidate actions,
-  stabilized with SIGReg-style variance regularization; surprise-gated ODE sampling at inference.
-  Pretrained on DROID, finetuned on LIBERO / CALVIN, evaluated closed-loop.
-  </p>
-
-  <h2 class="sec">Method</h2>
-  <p>
-  Everything is measured against same-stack references: OpenVLA-OFT and π0.5 evaluated in the identical environment
-  harness. The central comparison — four-stream MMDiT vs a plain concatenation baseline — runs 600 paired episodes on
-  shared environment seeds with exact McNemar and paired-bootstrap inference. Sensitivity of the world model is probed
-  directly by flipping the action input and measuring the change in predicted future features.
+  认真地把 imagination-augmented VLA 造出来——冻结 V-JEPA 2 视觉、T5 语言、带 action-conditioned
+  未来特征想象模块的 rectified-flow MMDiT 动作专家——然后回答大多数正面论文跳过的问题：
+  <b>如果它失败了，失败的是哪一部分，我能证明吗？</b>
   </p>
 
   <figure class="arch">
-    <img src="../assets/img/lejepa_loss.png" alt="DROID pretraining curves">
-    <figcaption>DROID pretraining — flow-matching loss 0.119 → 0.084 over 80k steps; predicted-future cosine 0.997 on held-out segments. Pretraining is healthy.</figcaption>
+    <img src="../assets/img/arch_lejepa.png" alt="LeWM × JEPA-DiT VLA 架构图">
+    <figcaption>架构与三项判读 —— 预训练健康（loss 0.119→0.084、未来特征 cosine 0.997）；action-flip 探针揭示想象通路对动作不敏感（&lt;0.4%）；600 回合配对对照排除架构因素。</figcaption>
   </figure>
 
-  <h2 class="sec">Results</h2>
-  <table class="results">
-    <tr><th>Question</th><th>Outcome</th></tr>
-    <tr><td>Closed-loop competence</td><td>LIBERO-Spatial ≈ <b>24%</b> vs OpenVLA-OFT <b>92.8%</b> (500 episodes, same stack) — a real gap, not a measurement artifact.</td></tr>
-    <tr><td>Is it the architecture?</td><td>No: four-stream MMDiT vs concat baseline <b>24.3% vs 24.5%</b> (600 paired episodes, no detectable difference) — the fancy coupling adds nothing.</td></tr>
-    <tr><td>What actually broke</td><td>The imagination pathway is <b>action-insensitive</b>: flipping the action changes predicted future features by <b>&lt;0.4%</b>. The world model predicts an "average future", not the consequence of this action.</td></tr>
-    <tr><td>Long-horizon check</td><td>L-CALVIN average chain length <b>0.019</b> (1000-chain evaluation) — consistent with the same diagnosis.</td></tr>
-  </table>
-
-  <h2 class="sec">Takeaway</h2>
+  <h2 class="sec">架构</h2>
   <p>
-  A clean negative with a mechanism attached: the module didn't fail because it was undertrained or architecturally
-  starved — it failed because nothing in the objective forced the predicted future to depend on the action. This
-  diagnosis set the agenda for the two projects that followed: <a href="every-timeout.html">can I trust the evaluation
-  numbers</a>, and <a href="../index.html#projects">can instruction-grounded data force the dependency</a>.
+  <b>视觉：</b>冻结 V-JEPA 2 ViT-L，取第 5/11/17/23 层特征。<b>语言：</b>T5 encoder。<b>动作专家：</b>
+  四流 MMDiT、rectified flow、AdaLN 条件化，生成 16×14 动作块。<b>想象模块：</b>DiT 内预测候选动作条件下的
+  未来 V-JEPA 特征，以 SIGReg 式方差正则稳定训练；推理时 surprise-gated ODE 采样。
+  DROID 预训练 8 万步，LIBERO / CALVIN 微调，闭环评测。
   </p>
 
-  <h2 class="sec">Rollouts</h2>
-  <div class="video-grid three">
-    <div class="vid">
-      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">policy rollout, LIBERO (to add)</div>
-      <div class="cap">Closed-loop rollout on LIBERO-Spatial (to add)</div>
-    </div>
-    <div class="vid">
-      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">action-flip probe visual (to add)</div>
-      <div class="cap">Same state, flipped action: predicted futures nearly identical (to add)</div>
-    </div>
+  <h2 class="sec">实验方法</h2>
+  <p>
+  所有读数都有同栈参照：OpenVLA-OFT 与 π0.5 在完全相同的环境 harness 里评测。核心对照——四流 MMDiT
+  vs 朴素 concat baseline——在共享环境 seed 上跑 600 个配对回合，用 exact McNemar 与 paired-bootstrap
+  推断。world model 的敏感性用动作翻转探针直接测：翻转动作输入，量预测未来特征的变化。
+  </p>
+
+  <figure class="arch">
+    <img src="../assets/img/lejepa_loss.png" alt="DROID 预训练曲线">
+    <figcaption>DROID 预训练 —— flow-matching loss 0.119 → 0.084（8 万步），留出片段上预测未来与真实未来 cosine 0.997。预训练是健康的。</figcaption>
+  </figure>
+
+  <h2 class="sec">实验结论</h2>
+  <table class="results">
+    <tr><th>问题</th><th>结论</th></tr>
+    <tr><td>闭环水平</td><td>LIBERO-Spatial ≈ <b>24%</b> vs 同栈 OpenVLA-OFT <b>92.8%</b>（500 回合）——真实差距，非测量伪影。</td></tr>
+    <tr><td>是架构问题吗？</td><td>不是：四流 MMDiT vs concat baseline <b>24.3% vs 24.5%</b>（600 配对回合，无可分辨差异）——复杂耦合没有带来任何东西。</td></tr>
+    <tr><td>真正坏在哪</td><td>想象通路 <b>action-insensitive</b>：翻转动作只让预测未来特征变化 <b>&lt;0.4%</b>。world model 学的是"平均的未来"，不是"这个动作导致的未来"。</td></tr>
+    <tr><td>长程复核</td><td>L-CALVIN 平均链长 <b>0.019</b>（1000-chain 评测）——与同一诊断一致。</td></tr>
+  </table>
+
+  <h2 class="sec">一句话结论</h2>
+  <p>
+  一个带机制的干净负结果：模块失败不是因为欠训练或架构受限——而是因为目标函数里没有任何东西强迫"预测的未来"
+  依赖于"这个动作"。这个诊断直接设定了后续两个项目的议程：<a href="every-timeout.html">评测数字能不能信</a>，
+  以及指令接地的数据能不能强制建立这种依赖。
+  </p>
+
+  <h2 class="sec">训练数据与环境</h2>
+  <div class="video-grid">
     <div class="vid">
       <video src="../assets/videos/lejepa_pickplace_demo.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">robosuite PickPlace demonstration (training data)</div>
+      <div class="cap">robosuite PickPlace · 训练演示数据</div>
+    </div>
+    <div class="vid">
+      <video src="../assets/videos/lejepa_lift_demo.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">robosuite Lift · 训练演示数据</div>
     </div>
   </div>
 </section>
@@ -95,8 +93,8 @@
 
 <footer>
   <div class="wrap">
-    <div>© 2026 Bin He</div>
-    <div><a href="../index.html">← All projects</a></div>
+    <div>© 2026 贺斌 Bin He</div>
+    <div><a href="../index.html">← 返回项目列表</a></div>
   </div>
 </footer>
 

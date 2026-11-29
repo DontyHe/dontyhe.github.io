@@ -64,6 +64,8 @@ h3 { font-size: 18px; margin: 18px 0 8px; }
   transition: box-shadow .15s, border-color .15s; display: flex; flex-direction: column; gap: 8px;
 }
 .card:hover { box-shadow: 0 6px 22px rgba(10,20,40,0.08); border-color: #c9d4e4; }
+.card .fig { margin: 2px 0 4px; }
+.card .fig img { width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
 .card h3 { margin: 0; font-size: 17.5px; }
 .card h3 a { color: var(--ink); }
 .card p { color: var(--muted); font-size: 14.5px; flex: 1; }

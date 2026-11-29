@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PWP-3D — Point Clouds as Inference — Bin He</title>
+<title>PWP-3D — 点云作为推断 — 贺斌</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
     <ul>
-      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
     </ul>
   </div>
@@ -20,74 +20,75 @@
 
 <div class="wrap">
 <div class="page-head">
-  <span class="badge prep">Benchmark & analysis in preparation</span>
-  <h1>PWP-3D: Precision-Weighted Perception<br>for Point-Cloud Manipulation Policies</h1>
-  <div class="tagline">Point clouds are not observations — they are inferences from depth. Where their evidence enters the policy, and what the projection throws away, decide everything.</div>
+  <span class="badge prep">Benchmark 与分析 撰写中</span>
+  <h1>PWP-3D：点云是推断，<br>不是观测</h1>
+  <div class="tagline">深度图的证据在哪里进入 policy、投影丢掉了什么——这两件事决定了点云 policy 的全部价值。</div>
   <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/serialact" target="_blank">Code (repo currently private)</a>
+    <a class="btn ghost" href="https://github.com/DontyHe/serialact" target="_blank">代码（仓库暂私有）</a>
   </div>
 </div>
 
 <section>
-  <h2 class="sec">Idea</h2>
+  <h2 class="sec">研究问题</h2>
   <p>
-  Two questions about 3D input for VLAs. <b>(1) Injection site.</b> Serialized point tokens can be attached to the
-  policy as a side encoder ("expert site") or injected into the LLM backbone itself. On RoboTwin 2.0, the site alone is
-  worth more than the entire tokenization design. <b>(2) Depth reliability.</b> Depth sensors fail non-Lambertian
-  surfaces (glass, metal, black plastic) in ways that are <i>visible in the dense depth map</i> — but the
-  depth→point-cloud construction silently discards that self-diagnostic signal before the policy ever sees it.
+  关于 VLA 的 3D 输入有两个问题。<b>（1）注入位点。</b>序列化点云 token 可以作为旁路 encoder 挂在 policy 上
+  （expert 位点），也可以直接注入 LLM backbone。在 RoboTwin 2.0 上，位点一项的效应超过整个 tokenization 设计。
+  <b>（2）深度可靠性。</b>深度传感器在非朗伯表面（玻璃、金属、黑色塑料）上的失效方式<i>在稠密 depth map
+  里是可见的</i>——但 depth→point-cloud 构造在 policy 看到之前就把这份自诊断信号静默丢弃了。
   </p>
 
   <figure class="arch">
-    <img src="../assets/img/pwp3d_arch.png" alt="PWP-3D architecture">
-    <figcaption>Architecture — point tokens and reliability evidence paths into the action policy.</figcaption>
+    <img src="../assets/img/arch_pwp3d.png" alt="PWP-3D 架构图">
+    <figcaption>架构 —— 上：主通路（depth sensor → 稠密 depth map → 点云构造 → PTv3 序列化 token → 两种注入位点）；下：可靠性信号在稠密图里可读（KT1b），却被投影丢弃，显式注入 DP3 policy 为负。</figcaption>
   </figure>
 
-  <h2 class="sec">Method</h2>
+  <h2 class="sec">实验方法</h2>
   <p>
-  <b>Controlled four-arm matrix</b> on RoboTwin 2.0 (serial / grouped / PTv3-grouped / shuffled tokens × 3 seeds × 3 tasks):
-  one variable at a time, identical budgets, paired rollouts on shared environment seeds with McNemar and paired-bootstrap tests.
-  <b>Dose-graded depth degradation benchmark</b>: corruption applied at calibrated severities (aligned to a RealSense
-  operating envelope), giving a dose–response curve per policy. <b>Causal injection tests</b>: explicit reliability
-  evidence (derived from the dense depth map) injected into a DP3 policy under matched training, decomposed against
-  control arms.
+  <b>四臂受控矩阵</b>（serial / grouped / PTv3-grouped / shuffled token × 3 seeds × 3 任务，RoboTwin 2.0）：
+  每格只改一个变量、预算严格对齐、共享环境 seed 的配对 rollout，用 McNemar 与 paired-bootstrap 检验。
+  <b>剂量化深度退化 benchmark</b>：按标定过的严重度施加腐蚀（对齐 RealSense 工作包络），得到每条 policy 的
+  dose–response 曲线。<b>因果注入测试</b>：从稠密 depth map 导出可靠性证据，在匹配训练条件下显式注入 DP3
+  policy，并与对照臂做分解。
   </p>
 
   <figure class="arch">
-    <img src="../assets/img/pwp3d_bench.png" alt="Benchmark design">
-    <figcaption>Benchmark design — dose-graded corruption axes and evaluation protocol.</figcaption>
+    <img src="../assets/img/pwp3d_bench.png" alt="Benchmark 设计">
+    <figcaption>Benchmark 设计 —— 剂量化腐蚀轴与评测协议。</figcaption>
   </figure>
 
-  <h2 class="sec">Results</h2>
+  <h2 class="sec">实验结论</h2>
   <table class="results">
-    <tr><th>Question</th><th>Outcome</th></tr>
-    <tr><td>Injection site</td><td>Backbone-site vs expert-site serialized tokens: <b>+13.7 pt</b> (95% CI [+8.0, +19.3], p=4.2e-6, 3 seeds, direction consistent per-seed) — the largest single effect in the whole program.</td></tr>
-    <tr><td>Tokenization structure</td><td>Serialization mainly buys <b>stability</b>: seed-to-seed range 5 pt (backbone-serial) vs 28 pt (grouping) at equal means.</td></tr>
-    <tr><td>Geometry-corrupted shifts</td><td>Under hard geometric shifts (table-height, clutter), RGB policies reach <b>41.3%</b> vs the best point-cloud arm's <b>25.3%</b> — appearance encoders are more robust to geometric corruption; naive point-cloud injection loses to RGB.</td></tr>
-    <tr><td>Reliability signal</td><td>Failure signatures remain highly readable in <b>dense depth maps</b> — but the signal is destroyed by the depth→point-cloud projection (KT1/KT1b probes).</td></tr>
-    <tr><td>Explicit injection</td><td>Injecting the reliability evidence into a DP3 policy: <b>consistent negative effect</b> (−10.5 pt STOP; all injection arms ≤ 0) — the signal exists, but this way of handing it to the policy hurts.</td></tr>
+    <tr><th>问题</th><th>结论</th></tr>
+    <tr><td>注入位点</td><td>backbone 位点 vs expert 位点：<b>+13.7pt</b>（95% CI [+8.0, +19.3]，p=4.2e-6，3 seeds 同向）——整个项目最强的单条正结论。</td></tr>
+    <tr><td>Tokenization 结构</td><td>序列化主要买到<b>稳定性</b>：等均值下 seed 间极差 5pt（backbone-serial）vs 28pt（分组）。</td></tr>
+    <tr><td>几何腐蚀偏移</td><td>hard 几何偏移（桌高、clutter）下 RGB policy 达 <b>41.3%</b>、最佳点云臂 <b>25.3%</b>——外观表征对几何腐蚀更鲁棒，朴素点云注入反而输给 RGB。</td></tr>
+    <tr><td>可靠性信号</td><td>失效特征在<b>稠密 depth map</b> 里高度可读，但被 depth→point-cloud 投影破坏（KT1/KT1b 探针）。</td></tr>
+    <tr><td>显式注入</td><td>把可靠性证据显式注入 DP3 policy：<b>一致负效应</b>（−10.5pt STOP，所有注入臂 ≤0）——信号存在，但这种交给 policy 的方式有害。</td></tr>
   </table>
 
-  <h2 class="sec">Takeaway</h2>
+  <h2 class="sec">一句话结论</h2>
   <p>
-  A measurement-first contribution: injection site is the watershed for point-cloud value; depth-reliability evidence
-  exists upstream of the point cloud and is free — but explicitly feeding it to a standard policy backfires. The honest
-  negative bounds what "give the policy more sensor awareness" can mean without architectural change.
+  一份测量优先的贡献：注入位点 是点云价值的分水岭；深度可靠性证据在点云上游、且免费——但显式塞给标准 policy
+  会适得其反。这条诚实的负结果给"让 policy 感知传感器可靠性"划掉了不改架构的做法。
   </p>
 
-  <h2 class="sec">Rollouts</h2>
-  <div class="video-grid three">
+  <h2 class="sec">Rollout（含同种子 clean / hard 对照）</h2>
+  <div class="video-grid">
+    <div class="vid">
+      <video src="../assets/videos/pwp3d_clean.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">RoboTwin 2.0 · open_microwave · <b>clean</b>（seed 0）</div>
+    </div>
+    <div class="vid">
+      <video src="../assets/videos/pwp3d_hard.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">RoboTwin 2.0 · open_microwave · <b>hard</b>（同任务同 seed，几何腐蚀偏移）</div>
+    </div>
     <div class="vid">
       <video src="../assets/videos/pwp3d_clickbell.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">RoboTwin 2.0 · click_bell under lighting shift</div>
+      <div class="cap">RoboTwin 2.0 · click_bell · 光照偏移</div>
     </div>
     <div class="vid">
       <video src="../assets/videos/pwp3d_handover.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">RoboTwin 2.0 · handover_mic under table-top shift</div>
-    </div>
-    <div class="vid">
-      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">hard-shift rollout pair (to add)</div>
-      <div class="cap">Same seed, clean vs hard geometry shift (to add)</div>
+      <div class="cap">RoboTwin 2.0 · handover_mic · 桌面高度偏移</div>
     </div>
   </div>
 </section>
@@ -95,8 +96,8 @@
 
 <footer>
   <div class="wrap">
-    <div>© 2026 Bin He</div>
-    <div><a href="../index.html">← All projects</a></div>
+    <div>© 2026 贺斌 Bin He</div>
+    <div><a href="../index.html">← 返回项目列表</a></div>
   </div>
 </footer>
 

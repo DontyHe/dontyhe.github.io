@@ -1,136 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bin He (贺斌) — Robotics · VLA Models · Evaluation</title>
-<meta name="description" content="Bin He is an MS student at UCAS working on vision-language-action models, world models, and trustworthy evaluation for robot manipulation.">
+<title>贺斌 Bin He — 具身智能 · VLA 模型 · 机器人评测</title>
+<meta name="description" content="贺斌（Bin He）：国科大人工智能学院硕士生，研究方向为 vision-language-action 模型、world model 与机器人策略评测。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="index.html">Bin He <span>贺斌</span></a>
+    <a class="name" href="index.html">贺斌 <span>Bin He</span></a>
     <ul>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">项目</a></li>
+      <li><a href="#experience">经历</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
     </ul>
   </div>
 </nav>
 
 <header class="hero wrap">
-  <h1>Bin He <span style="font-weight:400;color:var(--muted);font-size:26px">贺斌</span></h1>
+  <h1>贺斌 <span style="font-weight:400;color:var(--muted);font-size:26px">Bin He</span></h1>
   <div class="affil">
-    MS student, <b>School of Artificial Intelligence, University of Chinese Academy of Sciences</b><br>
-    Research intern, Institute of Automation, CAS &nbsp;·&nbsp; Joint training student, MGI &nbsp;·&nbsp; Shenzhen, China
+    <b>中国科学院大学 人工智能学院</b> 硕士生（2024–2027）<br>
+    中科院自动化所 研究实习 &nbsp;·&nbsp; 华大智造 校企联培 &nbsp;·&nbsp; 深圳
   </div>
   <p class="lead">
-    I build and dissect <b>vision-language-action (VLA) models and world models</b> for robot manipulation,
-    and I study a question that sits underneath all of them: <b>when a benchmark number goes up, what made it go up —
-    the capability we intended, or a shortcut in the data or the evaluation protocol?</b>
-    My work spans architecture design, controlled experiments at scale, and data-centric repair of instruction grounding.
+    我的 research 围绕 robot manipulation 的 <b>vision-language-action（VLA）模型</b>与 <b>world model</b> 展开，
+    核心问题只有一个：<b>当一个 benchmark 分数涨上去时，涨的究竟是我们想要的能力，还是数据或评测协议里的 shortcut？</b>
+    工作覆盖架构设计、大规模受控实验，以及 instruction grounding 的 data-centric 修复。
   </p>
   <div class="chips">
-    <span class="chip">Vision-Language-Action models</span>
-    <span class="chip">World models</span>
-    <span class="chip">Robot learning evaluation</span>
-    <span class="chip">Data-centric repair</span>
-    <span class="chip">Point-cloud policies</span>
+    <span class="chip">VLA 模型</span>
+    <span class="chip">World Models</span>
+    <span class="chip">机器人策略评测</span>
+    <span class="chip">数据侧修复</span>
+    <span class="chip">点云策略</span>
   </div>
-  <!-- TODO: add email / Google Scholar / arXiv links when ready -->
+  <!-- TODO: 补邮箱 / arXiv / Google Scholar 链接 -->
 </header>
 
 <div class="wrap">
 
 <section id="projects">
-  <h2 class="sec">Projects</h2>
+  <h2 class="sec">项目</h2>
   <div class="cards">
 
     <div class="card">
+      <div class="fig"><img src="assets/img/arch_timeout.png" alt="Every Failure Is a Timeout 架构图"></div>
       <h3><a href="projects/every-timeout.html">Every Failure Is a Timeout</a></h3>
-      <p>Under the standard success-stop evaluation protocol, episode duration alone perfectly predicts success labels —
-      so a frame-blind scorer reproduces a VLM judge's AUROC, calibration and Brier bit-for-bit.
-      I formalize when evaluator validation is identifiable, and give a recording protocol that fixes it.</p>
-      <div class="meta"><span class="badge review">First-author · under review</span></div>
+      <p>stop-on-success 评测协议下，回合时长单独就能完美预测成败标签——一个完全不看画面的 frame-blind witness
+      可以把 VLM judge 的 AUROC、calibration、Brier 逐位复现。我形式化了"评测器验证何时可识别"，并给出
+      fixed-horizon 记录协议修复。</p>
+      <div class="meta"><span class="badge review">一作在投 · ICLR 2027</span></div>
     </div>
 
     <div class="card">
+      <div class="fig"><img src="assets/img/arch_lejepa.png" alt="LeWM × JEPA-DiT VLA 架构图"></div>
       <h3><a href="projects/lejepa.html">LeWM × JEPA-DiT VLA</a></h3>
-      <p>An end-to-end VLA built on a frozen V-JEPA 2 backbone with a flow-matching MMDiT action expert and an
-      action-conditioned imagination module. The negative result is mechanistic: the model predicts an
-      "average future" — flipping the action changes predicted features by &lt;0.4%.</p>
-      <div class="meta"><span class="badge neg">Negative result + diagnosis</span></div>
+      <p>冻结 V-JEPA 2 backbone + flow-matching MMDiT 动作专家 + action-conditioned imagination
+      模块的端到端 VLA。600 回合配对对照排除架构因素后定位到根因：翻转动作只让预测未来特征变化
+      &lt;0.4%——模型学的是"平均的未来"。</p>
+      <div class="meta"><span class="badge neg">负结果 + 机制诊断</span></div>
     </div>
 
     <div class="card">
-      <h3><a href="projects/lccbwm.html">LCCBWM — Contractive Belief World Models</a></h3>
-      <p>Contraction-bounded latent transitions provably slow down compounding error in long-horizon world-model
-      rollouts (log-slope −36.8%) — but the fidelity gain does not transfer to control. An objective-mismatch result
-      with 9-seed evidence.</p>
-      <div class="meta"><span class="badge neg">Analysis paper in preparation</span></div>
+      <div class="fig"><img src="assets/img/arch_lccbwm.png" alt="LCCBWM 架构图"></div>
+      <h3><a href="projects/lccbwm.html">LCCBWM — Contractive Belief World Model</a></h3>
+      <p>contractive（Lipschitz &lt; 1）latent transition 可证明压低长程 rollout 误差增速
+      （log-slope −36.8%，9 seeds），但保真度增益不转化为决策效用——value ordering 反转、OOD 零改善，
+      一个 objective-mismatch 结果。</p>
+      <div class="meta"><span class="badge neg">分析论文 撰写中</span></div>
     </div>
 
     <div class="card">
-      <h3><a href="projects/pwp3d.html">PWP-3D — Point Clouds as Inference, not Observation</a></h3>
-      <p>Where 3D tokens enter a VLA matters more than how they are tokenized (+13.7 pt, p=4e-6).
-      Non-Lambertian depth failures self-reveal in dense depth maps yet are discarded by the depth→point-cloud
-      projection — I map this signal and test whether policies can use it.</p>
-      <div class="meta"><span class="badge prep">Benchmark & analysis in preparation</span></div>
+      <div class="fig"><img src="assets/img/arch_pwp3d.png" alt="PWP-3D 架构图"></div>
+      <h3><a href="projects/pwp3d.html">PWP-3D — 点云作为推断而非观测</a></h3>
+      <p>点云 token 的注入位点比 tokenization 结构本身更重要（backbone 位点 +13.7pt，p=4e-6）；
+      非朗伯深度失效在稠密 depth map 里自我暴露、却被 depth→point-cloud 构造丢弃——把这份可靠性信号显式注入
+      policy 是稳健负结果（−10.5pt）。</p>
+      <div class="meta"><span class="badge prep">Benchmark 与分析 撰写中</span></div>
     </div>
 
     <div class="card">
+      <div class="fig"><img src="assets/img/arch_vlajepa.png" alt="VLA-JEPA 架构图"></div>
       <h3><a href="projects/vla-jepa.html">VLA-JEPA — Imagination-Augmented VLA</a></h3>
-      <p>First-generation stack: V-JEPA 2.1 vision encoder fused with a DiT flow-matching action policy through an
-      in-policy imagination loop, hierarchical feature injection, and a world-model consistency loss.
-      Small/Base/Large models (60M–350M) with a full training and evaluation stack.</p>
-      <div class="meta"><span class="badge arch">Architecture & infrastructure</span></div>
+      <p>第一代架构：V-JEPA 2.1 视觉编码 + DiT flow-matching 动作策略，imagination loop 内嵌于
+      denoiser、多层特征分层注入、world-model consistency loss。Small / Base / Large（60M–350M）
+      与完整训练评测栈，是整条 JEPA-VLA 线的底座。</p>
+      <div class="meta"><span class="badge arch">架构与全栈基建</span></div>
     </div>
 
   </div>
 </section>
 
 <section id="experience">
-  <h2 class="sec">Experience &amp; Education</h2>
+  <h2 class="sec">经历与教育</h2>
   <div class="grid2">
     <div>
       <div class="item">
-        <div class="when">2024.11 – present</div>
-        <div class="what">Research Intern, Institute of Automation, CAS</div>
-        <div class="desc">VLA models, world models, and evaluation methodology for robot manipulation (projects above).</div>
+        <div class="when">2024.11 – 至今</div>
+        <div class="what">中科院自动化所 · 研究实习</div>
+        <div class="desc">VLA 模型、world model 与 robot manipulation 评测方法学（即上方各项目）。</div>
       </div>
       <div class="item">
-        <div class="when">2025.02 – present</div>
-        <div class="what">Joint Training Student, MGI</div>
-        <div class="desc">Mobile manipulation platform (AUBO-i5H + AGV): hand-eye calibration, 6D-pose coordinate chains, ROS 2 driver stack, rack-to-AGV pick-and-place loop.</div>
+        <div class="when">2025.02 – 至今</div>
+        <div class="what">华大智造 · 校企联培</div>
+        <div class="desc">移动操作平台（AUBO-i5H 机械臂 + AGV）：手眼标定、6D 位姿坐标链、ROS 2 驱动栈、料架↔AGV 抓放闭环。</div>
       </div>
       <div class="item">
-        <div class="when">2024.01 – 2024.06</div>
-        <div class="what">Data Engineering Intern, Li Auto</div>
-        <div class="desc">In-car voice model data pipeline: transcription QA, OCR dedup, and a bad-case feedback loop routing field failures back into training data.</div>
+        <div class="when">2024 上半年</div>
+        <div class="what">理想汽车 · 数据工程实习</div>
+        <div class="desc">车载语音模型数据管线：转写质检、OCR 去重、bad case 回流训练数据。</div>
       </div>
       <div class="item">
-        <div class="when">2023.01 – 2023.06</div>
-        <div class="what">Data Intern, Zhipu AI</div>
-        <div class="desc">ChatGLM data construction and alignment: cleaning &amp; dedup (MinHash/LSH, SimHash), annotation consistency, preference data for reward models.</div>
+        <div class="when">2023 上半年</div>
+        <div class="what">智谱 AI · 数据实习</div>
+        <div class="desc">ChatGLM 数据构建与对齐：清洗去重（MinHash/LSH、SimHash）、标注一致性、reward model 偏好数据。</div>
       </div>
     </div>
     <div>
       <div class="item">
-        <div class="when">2024.09 – 2027.06 (expected)</div>
-        <div class="what">M.Eng., School of Artificial Intelligence, UCAS</div>
-        <div class="desc">Embodied intelligence / robot learning. GPA 3.75 / 4.0.</div>
+        <div class="when">2024.09 – 2027.06（预计）</div>
+        <div class="what">中国科学院大学 人工智能学院 · 工学硕士</div>
+        <div class="desc">具身智能 / 机器人学习方向，GPA 3.75 / 4.0。</div>
       </div>
       <div class="item">
         <div class="when">2019 – 2023</div>
-        <div class="what">B.Eng., Intelligent Science &amp; Technology, Bohai University</div>
-        <div class="desc">Ranked 2 / 26.</div>
+        <div class="what">渤海大学 · 智能科学与技术 · 工学学士</div>
+        <div class="desc">专业排名 2 / 26。</div>
       </div>
       <div class="item">
-        <div class="when">Skills</div>
+        <div class="when">技术栈</div>
         <div class="what">PyTorch · DeepSpeed · flow matching</div>
-        <div class="desc">LIBERO / CALVIN / RoboTwin / MuJoCo / LeRobot · ROS 2 &amp; rosbridge · RealSense / Orbbec RGB-D · MediaPipe · Python / C++ / Shell / LaTeX</div>
+        <div class="desc">LIBERO / CALVIN / RoboTwin 2.0 / MuJoCo / LeRobot · ROS 2 与 rosbridge · RealSense / Orbbec RGB-D · MediaPipe · Python / C++ / Shell / LaTeX</div>
       </div>
     </div>
   </div>
@@ -140,7 +144,7 @@
 
 <footer>
   <div class="wrap">
-    <div>© 2026 Bin He</div>
+    <div>© 2026 贺斌 Bin He</div>
     <div><a href="https://github.com/DontyHe" target="_blank">GitHub</a></div>
   </div>
 </footer>

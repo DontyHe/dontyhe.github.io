@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LCCBWM — Contractive Belief World Models — Bin He</title>
+<title>LCCBWM — Contractive Belief World Model — 贺斌</title>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
 <nav class="top">
   <div class="wrap">
-    <a class="name" href="../index.html">Bin He <span>贺斌</span></a>
+    <a class="name" href="../index.html">贺斌 <span>Bin He</span></a>
     <ul>
-      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#projects">项目</a></li>
       <li><a href="https://github.com/DontyHe" target="_blank">GitHub</a></li>
     </ul>
   </div>
@@ -20,70 +20,70 @@
 
 <div class="wrap">
 <div class="page-head">
-  <span class="badge neg">Analysis paper in preparation</span>
-  <h1>LCCBWM: Contraction Buys Fidelity,<br>Not Decision Utility</h1>
-  <div class="tagline">A contractive latent world model with provably slower compounding error — and an honest account of everything that provable property did not buy.</div>
+  <span class="badge neg">分析论文 撰写中</span>
+  <h1>LCCBWM：收缩买到保真度，<br>买不到决策效用</h1>
+  <div class="tagline">一个可证明压低复合误差的 contractive latent world model——以及对"这个可证明性质到底买到了什么"的诚实清算。</div>
   <div class="btn-row">
-    <a class="btn ghost" href="https://github.com/DontyHe/LCCBWM" target="_blank">Code (repo currently private)</a>
+    <a class="btn ghost" href="https://github.com/DontyHe/LCCBWM" target="_blank">代码（仓库暂私有）</a>
   </div>
 </div>
 
 <section>
-  <h2 class="sec">Idea</h2>
+  <h2 class="sec">研究问题</h2>
   <p>
-  Long-horizon world-model rollouts degrade because per-step transition errors compound. If the learned transition
-  operator is made <b>contractive</b> (Lipschitz-bounded with constant &lt; 1 in the latent space), the growth rate of
-  rollout error is provably suppressed. The question I set out to answer: does that guarantee translate into anything
-  a <i>policy</i> or a <i>monitor</i> can use?
+  长程 world-model rollout 的退化来自逐步 transition 误差的复合。如果学到的 transition 算子在 latent space 里是
+  <b>contractive</b> 的（Lipschitz 常数 &lt; 1），rollout 误差的增速就被可证明地压低。
+  我要回答的问题：这个保证能不能转化为 <i>policy</i> 或 <i>monitor</i> 用得上的东西？
   </p>
 
-  <h2 class="sec">Architecture</h2>
+  <figure class="arch">
+    <img src="../assets/img/arch_lccbwm.png" alt="LCCBWM 架构图">
+    <figcaption>架构 —— V-JEPA 2 encoder 产生 latent belief，contractive transition（Lipschitz &lt; 1）在动作条件下向前 rollout；上方 fidelity readout 显著为正，下方 control readout 为负。</figcaption>
+  </figure>
+
+  <h2 class="sec">架构</h2>
   <p>
-  A belief-state world model on <b>V-JEPA 2</b> latents: the visual encoder produces a latent belief; a
-  contraction-regularized transition operator rolls the belief forward under actions; policy and monitoring heads read
-  the rolled-out belief. Language conditioning enters through the policy branch. Trained and evaluated on
-  CALVIN (D→D) and LIBERO across contraction levels L0–L3, with a dose–response series over the contraction coefficient.
+  建立在 <b>V-JEPA 2</b> latent 上的 belief-state world model：视觉编码器产生 latent belief，收缩正则化的
+  transition 算子在动作条件下把 belief 向前推，policy 与监控头读取 rollout 出的 belief。语言条件走 policy 分支。
+  在 CALVIN（D→D）与 LIBERO 上按收缩强度 L0–L3 训练评测，并对收缩系数做 dose–response 序列。
   </p>
 
-  <h2 class="sec">Method</h2>
+  <h2 class="sec">实验方法</h2>
   <p>
-  Two readout families. <b>Fidelity readouts</b>: multi-step rollout error growth against ground-truth future latents,
-  measured per contraction level with 9 training seeds. <b>Utility readouts</b>: can the rolled-out belief support
-  action selection (candidate re-ranking under matched noise), value ordering in the decision-relevant subspace,
-  and graceful degradation under out-of-distribution shifts.
+  两组读数。<b>Fidelity 组</b>：多步 rollout 误差相对 ground-truth 未来 latent 的增长曲线，按收缩等级、
+  9 个训练 seeds 测量。<b>效用组</b>：rollout 出的 belief 能否支撑动作选择（匹配噪声下的候选重排）、
+  decision-relevant 子空间里的 value ordering、以及分布外偏移下的 graceful degradation。
   </p>
 
-  <h2 class="sec">Results</h2>
+  <h2 class="sec">实验结论</h2>
   <table class="results">
-    <tr><th>Readout</th><th>Outcome</th></tr>
-    <tr><td>Error growth (fidelity)</td><td>Rollout-error log-slope <b>−36.8%</b> under contraction (n=9 seeds, power ≥0.98); dose–response monotone.</td></tr>
-    <tr><td>Long horizon</td><td>h=17–32 rollout error: <b>0.801</b> (no contraction) → <b>0.275</b> (strongest contraction).</td></tr>
-    <tr><td>Action selection</td><td>World-model re-ranking of VLA candidates: <b>no gain</b> over matched controls (73.9% vs 77.6% random re-ranker — the gap is candidate noise, not foresight).</td></tr>
-    <tr><td>Value ordering</td><td>Contraction <b>reverses</b> value ordering in the decision-relevant latent subspace — the very property that stabilizes fidelity distorts control-relevant structure.</td></tr>
-    <tr><td>Out-of-distribution</td><td>No graceful degradation: OOD readouts statistically null across regimes.</td></tr>
+    <tr><th>读数</th><th>结论</th></tr>
+    <tr><td>误差增速（保真度）</td><td>收缩使 rollout 误差 log-slope <b>−36.8%</b>（n=9 seeds，power ≥0.98）；dose–response 单调。</td></tr>
+    <tr><td>长程误差</td><td>h=17–32 的 rollout 误差：<b>0.801</b>（无收缩）→ <b>0.275</b>（最强收缩）。</td></tr>
+    <tr><td>动作选择</td><td>world model 对 VLA 候选重排<b>无增益</b>（73.9% vs 随机重排 77.6%——差距来自候选噪声而非预见力）。</td></tr>
+    <tr><td>Value ordering</td><td>收缩在 decision-relevant latent 子空间里<b>反转</b> value 排序——稳定保真度的性质恰恰扭曲了控制相关结构。</td></tr>
+    <tr><td>分布外</td><td>无 graceful degradation：各 regime 的 OOD 读数统计上为零。</td></tr>
   </table>
 
-  <h2 class="sec">Takeaway</h2>
+  <h2 class="sec">一句话结论</h2>
   <p>
-  The guarantee works exactly as proven — and stops there. Contraction improves long-horizon fidelity but does not
-  transfer to action selection, value estimation, or OOD robustness. I read this as an <b>objective-mismatch</b> result:
-  what a representation guarantees and what a policy needs are different currencies, and the paper maps where the
-  exchange fails.
+  保证完全按证明的那样生效——然后停在那里。收缩改善长程保真度，但不迁移到动作选择、value 估计或 OOD 鲁棒性。
+  我把它读作 <b>objective-mismatch</b>：表征所保证的与策略所需要的不是同一种货币，论文画出了兑换失败的位置。
   </p>
 
-  <h2 class="sec">Rollouts</h2>
+  <h2 class="sec">Rollout</h2>
   <div class="video-grid three">
     <div class="vid">
       <video src="../assets/videos/lccbwm_rollout_1.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">LIBERO-Spatial · policy rollout under visual distractors</div>
+      <div class="cap">LIBERO-Spatial · 视觉干扰下的抓放 rollout</div>
     </div>
     <div class="vid">
       <video src="../assets/videos/lccbwm_rollout_2.mp4" autoplay muted loop playsinline></video>
-      <div class="cap">LIBERO-Spatial · table-top pick-and-place</div>
+      <div class="cap">LIBERO-Spatial · 桌面 pick-and-place</div>
     </div>
     <div class="vid">
-      <div class="placeholder" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center">latent rollout visualization (to add)</div>
-      <div class="cap">Latent belief rollout vs ground truth (to add)</div>
+      <video src="../assets/videos/lccbwm_rollout_3.mp4" autoplay muted loop playsinline></video>
+      <div class="cap">LIBERO-Spatial · 抽屉取物</div>
     </div>
   </div>
 </section>
@@ -91,8 +91,8 @@
 
 <footer>
   <div class="wrap">
-    <div>© 2026 Bin He</div>
-    <div><a href="../index.html">← All projects</a></div>
+    <div>© 2026 贺斌 Bin He</div>
+    <div><a href="../index.html">← 返回项目列表</a></div>
   </div>
 </footer>
 
