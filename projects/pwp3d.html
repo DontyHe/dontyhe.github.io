@@ -19,11 +19,10 @@
   <span class="badge">代码：暂私有</span>
 </div>
 
-<div class="grid2">
-  <figure><img src="../assets/figures/pwp3d_injection_site.png" alt="Injection site"></figure>
-  <figure><img src="../assets/figures/pwp3d_rgb_vs_pc.png" alt="RGB vs point cloud"></figure>
-</div>
-<p class="note" style="margin-top:12px"><b>左：</b>点云 token 的两种注入位点——旁路编码器（expert）与 LLM 主干（backbone）。<b>右：</b>标准条件与几何腐蚀条件下 RGB 策略与最佳点云臂的成功率。注入位点的差异大于任何 token 化结构带来的差异；而在几何腐蚀下 RGB 策略追平甚至超过点云策略，这促使研究转向"深度可靠度是否能被策略利用"。</p>
+<figure>
+  <img src="../assets/figures/pwp3d_teaser.png" alt="Injection site and RGB vs point cloud">
+  <figcaption><b>左：</b>点云 token 的两种注入位点——旁路编码器（expert）与 LLM 主干（backbone）。<b>右：</b>标准条件与几何腐蚀条件下 RGB 策略与最佳点云臂的成功率。注入位点的差异大于任何 token 化结构带来的差异；而在几何腐蚀下 RGB 策略追平甚至超过点云策略，这促使研究转向"深度可靠度是否能被策略利用"。</figcaption>
+</figure>
 
 <p class="lead">三维策略研究通常假设点云是比图像更可靠的观测。我们在 RoboTwin 2.0 上以预注册的受控实验检验这一假设，得到三个结论。第一，<b>点云 token 在何处进入策略比它们如何被结构化更重要</b>：backbone 位点相对 expert 位点的优势为 +13.7 个百分点（三种子，探索性），而预注册的乱序对照臂否证了"序列化顺序创造收益"的主假设。第二，<b>在几何腐蚀下 RGB 追平点云</b>（grab_roller hard：41.3% vs 25.3%）。第三，针对深度可靠度，两个杀伤测试在两周内闭合了问题：真实透明物体深度数据上，五个几何通道单独即可预测深度失效（AUROC 0.9966 [0.9957, 0.9977]），冻结的外观特征零增益——失效信号在稠密深度图中自我暴露，却被深度到点云的构造丢弃；但将该可靠度证据显式注入策略的因果分解（五种通道 × 两种子）在主条件下全部无正增益。</p>
 
@@ -55,7 +54,7 @@
 <h3>KT1：失效信号在稠密深度图里</h3>
 <figure>
   <img src="../assets/figures/pwp3d_kt1.png" alt="KT1">
-  <figcaption><b>图 3　深度失效预测（TransCG，30 场景，23 / 7 场景划分，5,084 / 1,585 帧）。</b>T0：五个几何通道（深度、梯度、平面拟合残差、法线–视线角、缺失比）；T1：T0 + 冻结 DINOv2 特征。</figcaption>
+  <figcaption><b>图 3　深度失效预测（TransCG，30 场景，23 / 7 场景划分，5,084 / 1,585 帧）。</b>（A）AUROC 点估计：T0 为五个几何通道（深度、梯度、平面拟合残差、法线–视线角、缺失比），T1 在其上加入冻结 DINOv2 特征；主判据 τ = 20 mm 处给出场景 bootstrap 95% 区间。（B）ΔAUROC（T1 − T0）：在所有阈值上为负，预注册判据要求 ≥ +0.10。</figcaption>
 </figure>
 <p>原假设"学习到的外观证据比几何特征多预测 ≥0.10 AUROC"被证伪（τ = 20 mm 处 Δ = −0.0016，玻璃子集 −0.0135）；预注册的替代分支精确命中。从开始验证到证伪不到 24 小时、不到 10 GPU 小时，省下原计划 3–4 周的仿真器建设。</p>
 
