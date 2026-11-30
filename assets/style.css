@@ -17,7 +17,7 @@ small { color: var(--muted); font-weight: 400; }
 /* ---------- homepage (two-column academic layout) ---------- */
 .home { max-width: 1180px; margin: 0 auto; padding: 56px 32px 96px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 60px; }
 .sidebar { position: sticky; top: 40px; align-self: start; font-size: 14.5px; color: var(--ink2); }
-.avatar { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; background: #ecebe6; display: block; margin-bottom: 18px; border: 1px solid var(--rule); }
+.avatar { width: 200px; height: 268px; border-radius: 4px; object-fit: cover; background: #ecebe6; display: block; margin-bottom: 18px; border: 1px solid var(--rule); }
 .sidebar .name { font-size: 28px; color: var(--ink); margin: 0 0 4px; line-height: 1.2; }
 .sidebar .role { margin: 0 0 14px; }
 .sidebar p { margin: 0 0 10px; }
