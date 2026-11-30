@@ -136,13 +136,31 @@ ax.set_ylabel("Task success (%)"); ax.set_title("RGB catches point clouds under 
 finish(fig, "pwp3d_rgb_vs_pc.png")
 
 # KT1. source: serialact/pwp-3d/KT1_REPORT.md
-fig, ax = plt.subplots(figsize=(7.4, 3.9))
-grouped_bars(ax, ["τ = 10 mm", "τ = 20 mm", "τ = 30 mm", "glass @ 20 mm"],
-             [("T0 geometry only", [0.9904, 0.9966, 0.9982, 0.9843], BLUE),
-              ("T1 + frozen DINOv2", [0.9903, 0.9950, 0.9965, 0.9708], ORANGE)],
-             ylim=(0.94, 1.005), fmt="{:.4f}")
-ax.set_ylabel("AUROC"); ax.set_title("Predicting depth failure on TransCG (30 scenes; ΔAUROC = −0.0016 at the main criterion)", loc="left", fontsize=10.5)
-ax.legend(loc="lower left", ncol=2, fontsize=9)
+labels_k = ["τ = 10 mm", "τ = 20 mm\n(main)", "τ = 30 mm", "glass @ 20 mm"]
+vals_k = [(0.9904, 0.9903), (0.9966, 0.9950), (0.9982, 0.9965), (0.9843, 0.9708)]   # (T0, T1)
+ci_t0 = [None, (0.9957, 0.9977), None, None]; ci_t1 = [None, (0.9936, 0.9962), None, None]
+delta_k = [-0.0002, -0.0016, -0.0017, -0.0135]
+fig, (ka, kb) = plt.subplots(1, 2, figsize=(10.5, 4.0), gridspec_kw={"width_ratios": [1.5, 1]})
+y = np.arange(len(labels_k))
+ka.scatter([v[0] for v in vals_k], y - 0.13, s=80, color=BLUE, zorder=3, label="T0  geometry only (5 channels)")
+ka.scatter([v[1] for v in vals_k], y + 0.13, s=80, color=ORANGE, zorder=3, label="T1  T0 + frozen DINOv2")
+for i, c in enumerate(ci_t0):
+    if c: ka.plot(list(c), [y[i] - 0.13] * 2, color=BLUE, lw=2)
+for i, c in enumerate(ci_t1):
+    if c: ka.plot(list(c), [y[i] + 0.13] * 2, color=ORANGE, lw=2)
+for i, v in enumerate(vals_k):
+    ka.text(v[0], y[i] - 0.13 - 0.24, f"{v[0]:.4f}", ha="center", fontsize=9, color=INK2)
+    ka.text(v[1], y[i] + 0.13 + 0.09, f"{v[1]:.4f}", ha="center", fontsize=9, color=INK2)
+ka.set_yticks(y); ka.set_yticklabels(labels_k); ka.set_ylim(-0.65, 3.75); ka.set_xlim(0.965, 1.003)
+ka.set_xlabel("AUROC"); ka.grid(axis="y", visible=False); ka.legend(loc="lower left", fontsize=9)
+ka.set_title("A  Depth-failure prediction on TransCG (30 scenes, 23 / 7 split)", loc="left", fontsize=10.5)
+kb.axhline(0, color=BASE, lw=1.2)
+kb.bar(y, delta_k, 0.5, color=[BLUE if d >= 0 else ORANGE for d in delta_k])
+for i, d in enumerate(delta_k): kb.text(y[i], d - 0.0008, f"{d:+.4f}", ha="center", va="top", fontsize=9, color=INK2)
+kb.set_xticks(y); kb.set_xticklabels(["10 mm", "20 mm", "30 mm", "glass"], fontsize=9.5); kb.set_ylim(-0.0165, 0.004)
+kb.set_ylabel("ΔAUROC (T1 − T0)"); kb.grid(axis="x", visible=False)
+kb.text(0.03, 0.90, "registered criterion: ΔAUROC ≥ +0.10 (off scale)", transform=kb.transAxes, fontsize=8.5, color=MUTED, va="top")
+kb.set_title("B  Appearance features add nothing", loc="left", fontsize=10.5)
 finish(fig, "pwp3d_kt1.png")
 
 # KT2′ D-phase. source: serialact/pwp-3d/runs/kt2p_stage2a/D_PHASE_FINAL_REPORT_20261120.md
@@ -226,4 +244,3 @@ placeholder("placeholder_cgo_pipeline.png", 1600, 600, "CGO pipeline figure — 
 placeholder("placeholder_mgi_chain.png", 1600, 700, "Coordinate-chain diagram — to be added")
 placeholder("placeholder_ifwam_teaser.png", 1600, 700, "IF-WAM teaser — to be composed")
 placeholder("placeholder_lccbwm_arch.png", 1600, 700, "LCCBWM architecture — to be added")
-placeholder("placeholder_ifwam_datapipe.png", 1600, 700, "Counterfactual branch data construction — to be added")
